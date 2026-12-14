@@ -1,5 +1,6 @@
 import { MediaCard } from "@/components/media/media-card";
 import { discoverMovies } from "@/lib/api/tmdb";
+import { persianGenreName } from "@/lib/genres-fa";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -21,12 +22,12 @@ export default async function GenreDetailPage({
     sort_by: sort || "popularity.desc",
   });
 
-  const genreName = name || "Genre";
+  const genreName = persianGenreName(genreId, name) || "ژانر";
 
   return (
     <main className="flex flex-1 flex-col gap-8 px-4 py-8 sm:px-8">
       <h1 className="font-display text-3xl font-bold text-primary">
-        {genreName} Movies
+        فیلم‌های {genreName}
       </h1>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">

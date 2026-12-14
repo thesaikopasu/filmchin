@@ -4,6 +4,7 @@ import { Credits } from "@/types/credits";
 import { Movie, MovieDetails, MovieVideos } from "@/types/movies";
 import { ReviewsResponse } from "@/types/review";
 import { SeasonDetails, TVShow, TVShowDetails } from "@/types/tv";
+import { localizeGenres } from "@/lib/genres-fa";
 import {
   CollectionDetails,
   DiscoverParams,
@@ -33,6 +34,10 @@ export async function tmdbFetch<T>(
 ): Promise<T> {
   const url = new URL(`${BASE_URL}${path}`);
   url.searchParams.set("api_key", API_KEY);
+  // Filmchin shows film information in Persian. TMDB returns Persian
+  // titles/overviews for many titles under fa-IR (genre names stay
+  // English; see @/lib/genres-fa). Callers may override the language.
+  url.searchParams.set("language", "fa-IR");
 
   if (params) {
     for (const [key, value] of Object.entries(params)) {
@@ -85,7 +90,19 @@ export async function fetchUpcomingMovies(
 }
 
 export async function fetchMovieDetails(id: number): Promise<MovieDetails> {
-  return tmdbFetch(`/movie/${id}`);
+  const details = await tmdbFetch<MovieDetails>(`/movie/${id}`);
+  details.genres = localizeGenres(details.genres ?? []);
+  // Persian overview is missing for less-known titles; fall back to the
+  // English synopsis instead of showing a blank one (title stays Persian).
+  if (!details.overview?.trim()) {
+    const english = await tmdbFetch<MovieDetails>(`/movie/${id}`, {
+      language: "en-US",
+    }).catch(() => null);
+    if (english?.overview) details.overview = english.overview;
+    if (!details.tagline && english?.tagline)
+      details.tagline = english.tagline;
+  }
+  return details;
 }
 
 export async function fetchMovieCredits(id: number): Promise<Credits> {
@@ -124,7 +141,17 @@ export async function fetchPopularTVShows(
 }
 
 export async function fetchTVShowDetails(id: number): Promise<TVShowDetails> {
-  return tmdbFetch(`/tv/${id}`);
+  const details = await tmdbFetch<TVShowDetails>(`/tv/${id}`);
+  details.genres = localizeGenres(details.genres ?? []);
+  if (!details.overview?.trim()) {
+    const english = await tmdbFetch<TVShowDetails>(`/tv/${id}`, {
+      language: "en-US",
+    }).catch(() => null);
+    if (english?.overview) details.overview = english.overview;
+    if (!details.tagline && english?.tagline)
+      details.tagline = english.tagline;
+  }
+  return details;
 }
 
 export async function fetchTVCredits(id: number): Promise<Credits> {
@@ -164,11 +191,13 @@ export async function fetchTVSeasonDetails(
 // ── Genres ──
 
 export async function fetchMovieGenres(): Promise<{ genres: Genre[] }> {
-  return tmdbFetch("/genre/movie/list", { language: "en-US" });
+  const data = await tmdbFetch<{ genres: Genre[] }>("/genre/movie/list");
+  return { genres: localizeGenres(data.genres) };
 }
 
 export async function fetchTVGenres(): Promise<{ genres: Genre[] }> {
-  return tmdbFetch("/genre/tv/list", { language: "en-US" });
+  const data = await tmdbFetch<{ genres: Genre[] }>("/genre/tv/list");
+  return { genres: localizeGenres(data.genres) };
 }
 
 // ── Search & Discover ──

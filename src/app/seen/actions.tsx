@@ -6,6 +6,7 @@ import { Movie } from "@/types/movies";
 export interface SeenCandidate {
   id: number;
   title: string;
+  originalTitle: string;
   posterPath: string | null;
   year: string;
 }
@@ -13,7 +14,10 @@ export interface SeenCandidate {
 function toCandidate(movie: Movie): SeenCandidate {
   return {
     id: movie.id,
+    // Persian title under fa-IR; original title kept alongside so an
+    // English query is still recognisable in the results.
     title: movie.title,
+    originalTitle: movie.original_title,
     posterPath: movie.poster_path,
     year: movie.release_date ? movie.release_date.slice(0, 4) : "",
   };

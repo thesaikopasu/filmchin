@@ -277,6 +277,13 @@ export default function SurprisePage() {
                     </h2>
                   </Link>
 
+                  {result.movie.original_title &&
+                    result.movie.original_title !== result.movie.title && (
+                      <p dir="auto" className="text-sm text-white/50">
+                        {result.movie.original_title}
+                      </p>
+                    )}
+
                   {result.movie.tagline && (
                     <p className="text-base italic text-white/50">
                       {result.movie.tagline}

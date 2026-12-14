@@ -1,5 +1,6 @@
 import { MediaCard } from "@/components/media/media-card";
 import { discoverTV, fetchTVGenres } from "@/lib/api/tmdb";
+import { persianGenreName } from "@/lib/genres-fa";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 
@@ -27,7 +28,7 @@ export default async function TVGenreDetailPage({
     fetchTVGenres(),
   ]);
 
-  const genreName = name || "Genre";
+  const genreName = persianGenreName(genreId, name) || "ژانر";
 
   const sortOptions = [
     { value: "popularity.desc", label: "Popular" },
@@ -39,7 +40,7 @@ export default async function TVGenreDetailPage({
     <main className="flex flex-1 flex-col gap-8 px-4 py-8 sm:px-8">
       <div>
         <h1 className="font-display text-3xl font-bold text-primary">
-          {genreName} TV Shows
+          سریال‌های {genreName}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {data.total_results.toLocaleString()} shows
