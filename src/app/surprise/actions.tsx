@@ -1,0 +1,158 @@
+"use server";
+
+import {
+  discoverMovies,
+  fetchAvailableProviders,
+  fetchMovieDetails,
+  fetchMovieGenres,
+  fetchMovieVideos,
+  fetchMovieWatchProviders,
+} from "@/lib/api/tmdb";
+import { DiscoverParams } from "@/lib/api/types";
+import { Movie } from "@/types/movies";
+
+export async function getGenres() {
+  try {
+    const { genres } = await fetchMovieGenres();
+    return genres;
+  } catch {
+    return [];
+  }
+}
+
+export async function getProviders() {
+  try {
+    const all = await fetchAvailableProviders("US");
+    // Return top providers by priority (lower = more popular)
+    return all
+      .sort((a, b) => a.display_priority - b.display_priority)
+      .slice(0, 15);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Taste pools for random mode, based on Erfan's own taste:
+ *  - ~40% chaotic/absurdist comedy (Comedy; his examples are well-known
+ *    hits, so a solid rating + vote-count floor keeps obscure/weak
+ *    titles out; calm/emotional comedy is the risk TMDB genres can't
+ *    fully filter).
+ *  - ~60% dark/intelligent "masterpiece" tier (Sweeney Todd, The Wolf
+ *    of Wall Street, Odyssey): mostly Thriller/Mystery/Crime, sometimes
+ *    high-rated Drama (dialogue-driven films like 12 Angry Men). High
+ *    rating bar + substantial vote-count floor + sorting by rating, so
+ *    picks are widely acclaimed rather than merely popular or obscure.
+ * In genre mode the user's chosen genre wins; only the quality floors
+ * and seen-exclusion still apply.
+ */
+interface TastePool {
+  label: string;
+  withGenres: string;
+  voteAverageGte: number;
+  voteCountGte: number;
+  sortBy: string;
+  maxPage: number;
+}
+
+function pickTastePool(): TastePool {
+  if (Math.random() < 0.4) {
+    return {
+      label: "کمدی آشوبناک",
+      withGenres: "35", // Comedy
+      voteAverageGte: 6.8,
+      voteCountGte: 1000,
+      sortBy: "popularity.desc",
+      maxPage: 30,
+    };
+  }
+  if (Math.random() < 0.75) {
+    return {
+      label: "تیره و هوشمند",
+      withGenres: "53|9648|80", // Thriller OR Mystery OR Crime
+      voteAverageGte: 7.3,
+      voteCountGte: 1500,
+      sortBy: "vote_average.desc",
+      maxPage: 15,
+    };
+  }
+  return {
+    label: "درام هوشمند",
+    withGenres: "18", // Drama, only the highly rated ones
+    voteAverageGte: 7.5,
+    voteCountGte: 1500,
+    sortBy: "vote_average.desc",
+    maxPage: 15,
+  };
+}
+
+export async function getRandomMovie(
+  genreId?: number,
+  providerId?: number,
+  excludeIds: number[] = [],
+) {
+  const pool = genreId ? null : pickTastePool();
+  const params: DiscoverParams = {
+    sort_by: pool ? pool.sortBy : "popularity.desc",
+    "vote_average.gte": pool ? pool.voteAverageGte : genreId === 35 ? 6.5 : 7,
+    "vote_count.gte": pool ? pool.voteCountGte : 300,
+    with_genres: pool ? pool.withGenres : String(genreId),
+    page: 1,
+  };
+  if (providerId) {
+    params.with_watch_providers = String(providerId);
+    params.watch_region = "US";
+  }
+
+  try {
+    // First call to get total pages
+    const initial = await discoverMovies(params);
+    if (initial.total_results === 0) return null;
+
+    // Random page within the pool's top range (genre mode: up to 50,
+    // wider than the original 20 so it is not only the most famous
+    // titles; the rating/vote floors above keep the quality up).
+    const maxPage = Math.min(initial.total_pages, pool ? pool.maxPage : 50);
+    const excluded = new Set(excludeIds);
+
+    // Pick a random page, skipping already-seen films; retry a few pages
+    // in case a whole page happens to be seen already.
+    let movie: Movie | undefined;
+    for (let attempt = 0; attempt < 6 && !movie; attempt++) {
+      const randomPage = Math.floor(Math.random() * maxPage) + 1;
+      const data = await discoverMovies({ ...params, page: randomPage });
+      const candidates = data.results.filter((m) => !excluded.has(m.id));
+      if (candidates.length > 0) {
+        movie = candidates[Math.floor(Math.random() * candidates.length)];
+      }
+    }
+
+    if (!movie) return null;
+
+    // Fetch rich details
+    const [details, videos, watchProviders] = await Promise.all([
+      fetchMovieDetails(movie.id),
+      fetchMovieVideos(movie.id),
+      fetchMovieWatchProviders(movie.id),
+    ]);
+
+    const trailer =
+      videos.results.find(
+        (v) => v.site === "YouTube" && v.type === "Trailer" && v.official,
+      ) ??
+      videos.results.find(
+        (v) => v.site === "YouTube" && v.type === "Trailer",
+      ) ??
+      videos.results.find((v) => v.site === "YouTube");
+
+    return {
+      movie: details,
+      trailerKey: trailer?.key ?? null,
+      providers: watchProviders.results?.US ?? undefined,
+      tastePool: pool?.label ?? null,
+    };
+  } catch {
+    // Most likely a missing/invalid TMDB API key; UI shows a hint.
+    return null;
+  }
+}

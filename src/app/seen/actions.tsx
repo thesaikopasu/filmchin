@@ -1,0 +1,75 @@
+"use server";
+
+import { searchMulti } from "@/lib/api/tmdb";
+import { Movie } from "@/types/movies";
+
+export interface SeenCandidate {
+  id: number;
+  title: string;
+  posterPath: string | null;
+  year: string;
+}
+
+function toCandidate(movie: Movie): SeenCandidate {
+  return {
+    id: movie.id,
+    title: movie.title,
+    posterPath: movie.poster_path,
+    year: movie.release_date ? movie.release_date.slice(0, 4) : "",
+  };
+}
+
+async function searchMovies(query: string): Promise<SeenCandidate[]> {
+  const data = await searchMulti(query);
+  return data.results
+    .filter((r): r is Movie => r.media_type === "movie")
+    .map(toCandidate);
+}
+
+/** Search movies by name for the seen-films picker. */
+export async function searchSeenCandidates(
+  query: string,
+): Promise<{ results: SeenCandidate[]; error: boolean }> {
+  if (!query.trim()) return { results: [], error: false };
+  try {
+    return { results: await searchMovies(query.trim()), error: false };
+  } catch {
+    // Most likely a missing/invalid TMDB API key.
+    return { results: [], error: true };
+  }
+}
+
+/**
+ * Match a pasted plain-text list (one title per line, already cleaned
+ * client-side) against TMDB and return the best/first movie match per line.
+ */
+export async function matchSeenTitles(titles: string[]): Promise<{
+  matched: SeenCandidate[];
+  notFound: string[];
+  error: boolean;
+}> {
+  const matched: SeenCandidate[] = [];
+  const notFound: string[] = [];
+
+  for (const title of titles.slice(0, 100)) {
+    try {
+      // A trailing "(2003)" is a year hint: search the bare title, then
+      // prefer the result from that year so remakes don't win by default.
+      const yearMatch = title.match(/\s*\((19|20)\d{2}\)\s*$/);
+      const year = yearMatch ? yearMatch[0].match(/\d{4}/)?.[0] : undefined;
+      const query = yearMatch ? title.slice(0, yearMatch.index).trim() : title;
+      const results = await searchMovies(query);
+      if (results.length > 0) {
+        matched.push(
+          (year && results.find((r) => r.year === year)) || results[0],
+        );
+      } else {
+        notFound.push(title);
+      }
+    } catch {
+      return { matched, notFound, error: true };
+    }
+  }
+
+  return { matched, notFound, error: false };
+}
