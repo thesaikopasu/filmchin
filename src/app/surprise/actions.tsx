@@ -2,11 +2,9 @@
 
 import {
   discoverMovies,
-  fetchAvailableProviders,
   fetchMovieDetails,
   fetchMovieGenres,
   fetchMovieVideos,
-  fetchMovieWatchProviders,
 } from "@/lib/api/tmdb";
 import { DiscoverParams } from "@/lib/api/types";
 import { Movie } from "@/types/movies";
@@ -15,18 +13,6 @@ export async function getGenres() {
   try {
     const { genres } = await fetchMovieGenres();
     return genres;
-  } catch {
-    return [];
-  }
-}
-
-export async function getProviders() {
-  try {
-    const all = await fetchAvailableProviders("US");
-    // Return top providers by priority (lower = more popular)
-    return all
-      .sort((a, b) => a.display_priority - b.display_priority)
-      .slice(0, 15);
   } catch {
     return [];
   }
@@ -88,7 +74,6 @@ function pickTastePool(): TastePool {
 
 export async function getRandomMovie(
   genreId?: number,
-  providerId?: number,
   excludeIds: number[] = [],
 ) {
   const pool = genreId ? null : pickTastePool();
@@ -99,11 +84,6 @@ export async function getRandomMovie(
     with_genres: pool ? pool.withGenres : String(genreId),
     page: 1,
   };
-  if (providerId) {
-    params.with_watch_providers = String(providerId);
-    params.watch_region = "US";
-  }
-
   try {
     // First call to get total pages
     const initial = await discoverMovies(params);
@@ -130,10 +110,9 @@ export async function getRandomMovie(
     if (!movie) return null;
 
     // Fetch rich details
-    const [details, videos, watchProviders] = await Promise.all([
+    const [details, videos] = await Promise.all([
       fetchMovieDetails(movie.id),
       fetchMovieVideos(movie.id),
-      fetchMovieWatchProviders(movie.id),
     ]);
 
     const trailer =
@@ -148,7 +127,6 @@ export async function getRandomMovie(
     return {
       movie: details,
       trailerKey: trailer?.key ?? null,
-      providers: watchProviders.results?.US ?? undefined,
       tastePool: pool?.label ?? null,
     };
   } catch {

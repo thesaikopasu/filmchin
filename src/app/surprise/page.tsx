@@ -1,11 +1,9 @@
 "use client";
 
-import { ProviderList } from "@/components/media/provider-list";
 import { RatingBadge } from "@/components/media/rating-badge";
 import { VideoPlayer } from "@/components/media/video-player";
 import { Badge } from "@/components/ui/badge";
 import { useSeen } from "@/hooks/use-seen";
-import { StreamingProvider, WatchProviderResult } from "@/lib/api/types";
 import { getBackdropURL, getPosterURL, humanizeDuration } from "@/lib/movies";
 import { cn } from "@/lib/utils";
 import { Genre } from "@/types/common";
@@ -14,25 +12,18 @@ import { Dice5, Eye, Loader2, Shuffle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useTransition } from "react";
-import { getGenres, getProviders, getRandomMovie } from "./actions";
+import { getGenres, getRandomMovie } from "./actions";
 
 interface MovieResult {
   movie: MovieDetails;
   trailerKey: string | null;
-  providers: WatchProviderResult | undefined;
   tastePool: string | null;
 }
 
 export default function SurprisePage() {
   const [genres, setGenres] = useState<Genre[]>([]);
-  const [streamingProviders, setStreamingProviders] = useState<
-    StreamingProvider[]
-  >([]);
   const [mode, setMode] = useState<"random" | "genre">("random");
   const [selectedGenre, setSelectedGenre] = useState<number | undefined>();
-  const [selectedProvider, setSelectedProvider] = useState<
-    number | undefined
-  >();
   const [result, setResult] = useState<MovieResult | null>(null);
   const [isPending, startTransition] = useTransition();
   const [hasLoaded, setHasLoaded] = useState(false);
@@ -40,28 +31,22 @@ export default function SurprisePage() {
   const seenIdsKey = seenItems.map((i) => i.id).join(",");
 
   useEffect(() => {
-    Promise.all([getGenres(), getProviders()]).then(([g, p]) => {
-      setGenres(g);
-      setStreamingProviders(p);
-    });
+    getGenres().then(setGenres);
   }, []);
 
   const shuffle = useCallback(() => {
     // Genre mode needs a genre first; random mode picks from taste pools.
     if (mode === "genre" && selectedGenre === undefined) return;
-    const excludeIds = seenIdsKey
-      ? seenIdsKey.split(",").map(Number)
-      : [];
+    const excludeIds = seenIdsKey ? seenIdsKey.split(",").map(Number) : [];
     startTransition(async () => {
       const data = await getRandomMovie(
         mode === "genre" ? selectedGenre : undefined,
-        selectedProvider,
         excludeIds,
       );
       setResult(data);
       setHasLoaded(true);
     });
-  }, [mode, selectedGenre, selectedProvider, seenIdsKey]);
+  }, [mode, selectedGenre, seenIdsKey]);
 
   // Auto-shuffle on first load and filter change
   useEffect(() => {
@@ -69,15 +54,15 @@ export default function SurprisePage() {
   }, [shuffle]);
 
   return (
-    <main dir="rtl" className="flex flex-1 flex-col">
+    <main dir="rtl" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-8">
       {/* Header area */}
-      <div className="space-y-4 px-4 pt-8 sm:px-8">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber/20">
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber/20">
               <Dice5 className="h-6 w-6 text-amber" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h1 className="font-display text-3xl font-bold text-primary">
                 فیلم‌چین
               </h1>
@@ -92,7 +77,7 @@ export default function SurprisePage() {
           <button
             onClick={shuffle}
             disabled={isPending}
-            className="flex items-center gap-2 rounded-xl bg-amber px-5 py-3 font-semibold text-amber-foreground transition-all hover:bg-amber/90 active:scale-95 disabled:opacity-50"
+            className="flex shrink-0 items-center gap-2 rounded-xl bg-amber px-5 py-3 font-semibold text-amber-foreground transition-all hover:bg-amber/90 active:scale-95 disabled:opacity-50"
           >
             {isPending ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -104,7 +89,7 @@ export default function SurprisePage() {
         </div>
 
         {/* Mode toggle: random (taste pools) vs genre */}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {(
             [
               { value: "random", label: "تصادفی" },
@@ -132,74 +117,25 @@ export default function SurprisePage() {
           ))}
         </div>
 
-        {/* Genre filter (genre mode only) */}
+        {/* Genre filter (genre mode only): wrapping chips, all reachable */}
         {mode === "genre" && (
-        <div>
-          <p className="mb-2 text-xs font-medium text-muted-foreground">
-            ژانر رو انتخاب کن
-          </p>
-          <div
-            className="flex gap-2 overflow-x-auto pb-1"
-            style={{ scrollbarWidth: "none" }}
-          >
-            {genres.map((genre) => (
-              <button
-                key={genre.id}
-                onClick={() => setSelectedGenre(genre.id)}
-                className={cn(
-                  "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                  selectedGenre === genre.id
-                    ? "bg-primary text-primary-foreground"
-                    : "glass hover:bg-white/10",
-                )}
-              >
-                {genre.name}
-              </button>
-            ))}
-          </div>
-        </div>
-        )}
-
-        {/* Streaming provider filter */}
-        {streamingProviders.length > 0 && (
           <div>
             <p className="mb-2 text-xs font-medium text-muted-foreground">
-              روی این سرویس‌ها باشه
+              ژانر رو انتخاب کن
             </p>
-            <div
-              className="flex gap-2 overflow-x-auto pb-2"
-              style={{ scrollbarWidth: "none" }}
-            >
-              <button
-                onClick={() => setSelectedProvider(undefined)}
-                className={cn(
-                  "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                  selectedProvider === undefined
-                    ? "bg-primary text-primary-foreground"
-                    : "glass hover:bg-white/10",
-                )}
-              >
-                همه‌جا
-              </button>
-              {streamingProviders.map((provider) => (
+            <div className="flex flex-wrap gap-2">
+              {genres.map((genre) => (
                 <button
-                  key={provider.provider_id}
-                  onClick={() => setSelectedProvider(provider.provider_id)}
+                  key={genre.id}
+                  onClick={() => setSelectedGenre(genre.id)}
                   className={cn(
-                    "flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                    selectedProvider === provider.provider_id
+                    "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                    selectedGenre === genre.id
                       ? "bg-primary text-primary-foreground"
                       : "glass hover:bg-white/10",
                   )}
                 >
-                  <Image
-                    src={`https://image.tmdb.org/t/p/w92${provider.logo_path}`}
-                    alt={provider.provider_name}
-                    width={24}
-                    height={24}
-                    className="rounded"
-                  />
-                  {provider.provider_name}
+                  {genre.name}
                 </button>
               ))}
             </div>
@@ -209,153 +145,158 @@ export default function SurprisePage() {
 
       {/* Result */}
       {isPending && !hasLoaded && (
-        <div className="flex flex-1 items-center justify-center">
+        <div className="flex items-center justify-center py-24">
           <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
         </div>
       )}
 
       {result && (
-        <div
+        <section
           className={cn(
-            "mt-6 transition-opacity duration-500",
+            "relative mt-6 overflow-hidden rounded-3xl border border-white/10 transition-opacity duration-500",
             isPending ? "opacity-40" : "opacity-100",
           )}
         >
-          {/* Cinematic card */}
-          <section className="relative h-[60vh] w-full overflow-hidden sm:h-[70vh]">
-            {result.movie.backdrop_path && (
-              <>
-                <Image
-                  src={getBackdropURL(result.movie.backdrop_path, "large")}
-                  alt=""
-                  fill
-                  className="object-cover"
-                  sizes="100vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/20" />
-                <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/30 to-transparent" />
-              </>
+          {/* Backdrop */}
+          {result.movie.backdrop_path && (
+            <>
+              <Image
+                src={getBackdropURL(result.movie.backdrop_path, "large")}
+                alt=""
+                fill
+                className="object-cover"
+                sizes="(max-width: 1152px) 100vw, 1152px"
+              />
+              <div className="absolute inset-0 bg-background/70" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
+            </>
+          )}
+
+          {/* Content in normal flow: nothing absolute, nothing overlaps */}
+          <div className="relative flex flex-col gap-6 p-5 sm:flex-row sm:gap-8 sm:p-8">
+            {result.movie.poster_path && (
+              <Link
+                href={`/movies/${result.movie.id}`}
+                className="mx-auto shrink-0 sm:mx-0"
+              >
+                <div className="relative aspect-[2/3] w-40 overflow-hidden rounded-xl shadow-2xl transition-transform hover:scale-[1.02] sm:w-52">
+                  <Image
+                    src={getPosterURL(result.movie.poster_path, "large")}
+                    alt={result.movie.title}
+                    fill
+                    className="object-cover"
+                    sizes="208px"
+                  />
+                </div>
+              </Link>
             )}
 
-            <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-12">
-              <div className="flex flex-col gap-8 md:flex-row md:gap-12">
-                {/* Poster */}
-                {result.movie.poster_path && (
-                  <div className="shrink-0">
-                    <Link href={`/movies/${result.movie.id}`}>
-                      <div className="relative aspect-[2/3] w-32 overflow-hidden rounded-xl shadow-2xl transition-transform hover:scale-[1.02] sm:w-52">
-                        <Image
-                          src={getPosterURL(result.movie.poster_path, "large")}
-                          alt={result.movie.title}
-                          fill
-                          className="object-cover"
-                          sizes="208px"
-                        />
-                      </div>
-                    </Link>
-                  </div>
+            <div className="min-w-0 flex-1 space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <RatingBadge rating={result.movie.vote_average} size="lg" />
+                <span className="text-sm text-white/60">
+                  {result.movie.vote_count.toLocaleString("fa-IR")} رأی
+                </span>
+                {result.tastePool && (
+                  <Badge variant="secondary">{result.tastePool}</Badge>
+                )}
+              </div>
+
+              <Link href={`/movies/${result.movie.id}`}>
+                <h2 className="font-display text-3xl font-bold leading-snug text-white transition-colors hover:text-primary sm:text-4xl">
+                  {result.movie.title}
+                </h2>
+              </Link>
+
+              {result.movie.original_title &&
+                result.movie.original_title !== result.movie.title && (
+                  <p dir="auto" className="text-sm text-white/50">
+                    {result.movie.original_title}
+                  </p>
                 )}
 
-                {/* Info */}
-                <div className="flex flex-1 flex-col justify-end space-y-3">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <RatingBadge
-                      rating={result.movie.vote_average}
-                      size="lg"
-                    />
-                    <span className="text-sm text-white/50">
-                      {result.movie.vote_count.toLocaleString()} رأی
-                    </span>
-                    {result.tastePool && (
-                      <Badge variant="secondary">{result.tastePool}</Badge>
-                    )}
-                  </div>
+              {result.movie.tagline && (
+                <p className="text-base italic text-white/60">
+                  {result.movie.tagline}
+                </p>
+              )}
 
-                  <Link href={`/movies/${result.movie.id}`}>
-                    <h2 className="font-display text-3xl font-bold text-white transition-colors hover:text-primary sm:text-4xl lg:text-5xl">
-                      {result.movie.title}
-                    </h2>
-                  </Link>
+              <div className="flex flex-wrap items-center gap-2 text-sm text-white/50">
+                {result.movie.release_date && (
+                  <span>
+                    {new Date(result.movie.release_date).getFullYear()}
+                  </span>
+                )}
+                {result.movie.runtime > 0 && (
+                  <>
+                    <span>&#183;</span>
+                    <span>{humanizeDuration(result.movie.runtime)}</span>
+                  </>
+                )}
+              </div>
 
-                  {result.movie.original_title &&
-                    result.movie.original_title !== result.movie.title && (
-                      <p dir="auto" className="text-sm text-white/50">
-                        {result.movie.original_title}
-                      </p>
-                    )}
+              <div className="flex flex-wrap gap-2">
+                {result.movie.genres.map((genre) => (
+                  <Badge key={genre.id} variant="secondary">
+                    {genre.name}
+                  </Badge>
+                ))}
+              </div>
 
-                  {result.movie.tagline && (
-                    <p className="text-base italic text-white/50">
-                      {result.movie.tagline}
-                    </p>
+              {result.movie.overview && (
+                <p className="max-w-3xl text-sm leading-8 text-white/80 sm:text-base">
+                  {result.movie.overview}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  onClick={shuffle}
+                  disabled={isPending}
+                  className="flex items-center gap-2 rounded-lg bg-amber px-5 py-2.5 text-sm font-semibold text-amber-foreground transition-colors hover:bg-amber/90 disabled:opacity-50"
+                >
+                  {isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Shuffle className="h-4 w-4" />
                   )}
-
-                  <div className="flex flex-wrap items-center gap-2 text-sm text-white/40">
-                    {result.movie.release_date && (
-                      <span>
-                        {new Date(result.movie.release_date).getFullYear()}
-                      </span>
-                    )}
-                    {result.movie.runtime > 0 && (
-                      <>
-                        <span>&#183;</span>
-                        <span>{humanizeDuration(result.movie.runtime)}</span>
-                      </>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {result.movie.genres.map((genre) => (
-                      <Badge key={genre.id} variant="secondary">
-                        {genre.name}
-                      </Badge>
-                    ))}
-                  </div>
-
-                  <p className="line-clamp-3 max-w-2xl text-sm leading-relaxed text-white/70 sm:text-base">
-                    {result.movie.overview}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <Link
-                      href={`/movies/${result.movie.id}`}
-                      className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-                    >
-                      جزئیات فیلم
-                    </Link>
-                    <button
-                      onClick={() =>
-                        addSeen({
-                          id: result.movie.id,
-                          title: result.movie.title,
-                          posterPath: result.movie.poster_path,
-                          year: result.movie.release_date
-                            ? result.movie.release_date.slice(0, 4)
-                            : "",
-                        })
-                      }
-                      className="flex items-center gap-2 rounded-lg bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
-                    >
-                      <Eye className="h-4 w-4" />
-                      دیدمش
-                    </button>
-                    <VideoPlayer
-                      videoKey={result.trailerKey}
-                      title={`${result.movie.title} - Trailer`}
-                    />
-                  </div>
-
-                  <ProviderList providers={result.providers} />
-                </div>
+                  یه فیلم دیگه
+                </button>
+                <button
+                  onClick={() =>
+                    addSeen({
+                      id: result.movie.id,
+                      title: result.movie.title,
+                      posterPath: result.movie.poster_path,
+                      year: result.movie.release_date
+                        ? result.movie.release_date.slice(0, 4)
+                        : "",
+                    })
+                  }
+                  className="flex items-center gap-2 rounded-lg bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+                >
+                  <Eye className="h-4 w-4" />
+                  دیدمش
+                </button>
+                <Link
+                  href={`/movies/${result.movie.id}`}
+                  className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  جزئیات فیلم
+                </Link>
+                <VideoPlayer
+                  videoKey={result.trailerKey}
+                  title={`${result.movie.title} - Trailer`}
+                />
               </div>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
       )}
 
       {/* Genre mode, nothing picked yet */}
       {mode === "genre" && selectedGenre === undefined && !result && (
-        <div className="flex flex-1 items-center justify-center p-8">
+        <div className="flex items-center justify-center p-8 py-20">
           <p className="text-lg text-muted-foreground">
             اول یه ژانر از بالا انتخاب کن.
           </p>
@@ -364,7 +305,7 @@ export default function SurprisePage() {
 
       {/* No results state */}
       {!isPending && hasLoaded && !result && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8">
+        <div className="flex flex-col items-center justify-center gap-4 p-8 py-20">
           <p className="text-center text-lg text-muted-foreground">
             فیلمی پیدا نشد. یا فیلترها رو عوض کن، یا کلید API تی‌ام‌دی‌بی
             (MOVIE_DB_API_KEY) تنظیم نشده.
@@ -373,7 +314,6 @@ export default function SurprisePage() {
             onClick={() => {
               setMode("random");
               setSelectedGenre(undefined);
-              setSelectedProvider(undefined);
             }}
             className="rounded-lg bg-secondary px-4 py-2 text-sm hover:bg-secondary/80"
           >

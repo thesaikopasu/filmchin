@@ -1,7 +1,15 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { LogIn, LogOut } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ChevronDown, Eye, LogIn, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -49,17 +57,35 @@ export default function AccountButton() {
   }
 
   return (
-    <div className="flex items-center gap-1">
-      <span
-        className="hidden max-w-32 truncate text-xs text-muted-foreground lg:inline"
-        title={email}
-      >
-        {email}
-      </span>
-      <Button variant="ghost" size="sm" onClick={logout}>
-        <LogOut className="h-4 w-4" />
-        خروج
-      </Button>
-    </div>
+    <DropdownMenu dir="rtl">
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm">
+          <UserRound className="h-4 w-4" />
+          حساب کاربری
+          <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel className="font-normal">
+          <span className="block text-xs text-muted-foreground">
+            وارد شده با
+          </span>
+          <span dir="ltr" className="block truncate text-right text-sm" title={email}>
+            {email}
+          </span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/seen">
+            <Eye className="h-4 w-4" />
+            دیده‌ها
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={logout}>
+          <LogOut className="h-4 w-4" />
+          خروج
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

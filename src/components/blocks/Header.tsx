@@ -14,7 +14,7 @@ import { useWatchlist } from "@/hooks/use-watchlist";
 import { cn } from "@/lib/utils";
 import {
   Bookmark,
-  ChevronRight,
+  ChevronLeft,
   Clapperboard,
   Clock,
   Dice5,
@@ -31,11 +31,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 
 const navLinks = [
-  { href: "/", label: "Home", subtitle: "Featured & trending", icon: Home, color: "bg-blue-500/20 text-blue-400" },
-  { href: "/upcoming", label: "Upcoming", subtitle: "Coming soon to theaters", icon: Clock, color: "bg-purple-500/20 text-purple-400" },
-  { href: "/tv", label: "TV Shows", subtitle: "Series & episodes", icon: Tv, color: "bg-amber/20 text-amber" },
-  { href: "/genres", label: "Genres", subtitle: "Browse by category", icon: Layers, color: "bg-green-500/20 text-green-400" },
-  { href: "/watchlist", label: "Watchlist", subtitle: "", icon: Bookmark, color: "bg-red-500/20 text-red-400" },
+  { href: "/", label: "خانه", subtitle: "پیشنهادی و پرطرفدار", icon: Home, color: "bg-blue-500/20 text-blue-400" },
+  { href: "/upcoming", label: "به‌زودی", subtitle: "فیلم‌های در راه", icon: Clock, color: "bg-purple-500/20 text-purple-400" },
+  { href: "/tv", label: "سریال‌ها", subtitle: "سریال و قسمت‌ها", icon: Tv, color: "bg-amber/20 text-amber" },
+  { href: "/genres", label: "ژانرها", subtitle: "مرور بر اساس دسته", icon: Layers, color: "bg-green-500/20 text-green-400" },
+  { href: "/watchlist", label: "لیست تماشا", subtitle: "فیلم‌هایی که ذخیره کردی", icon: Bookmark, color: "bg-red-500/20 text-red-400" },
   { href: "/surprise", label: "فیلم‌چین", subtitle: "پیشنهاد تصادفی و ژانر", icon: Dice5, color: "bg-amber/20 text-amber" },
   { href: "/seen", label: "دیده‌ها", subtitle: "فیلم‌هایی که دیدم", icon: Eye, color: "bg-purple-500/20 text-purple-400" },
 ];
@@ -67,6 +67,7 @@ export default function Header() {
 
   return (
     <header
+      dir="rtl"
       className={cn(
         "fixed top-0 z-50 w-full transition-all duration-300",
         isScrolled
@@ -85,7 +86,7 @@ export default function Header() {
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-5 lg:flex">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -113,7 +114,7 @@ export default function Header() {
               >
                 <Input
                   type="search"
-                  placeholder="Search movies, TV shows..."
+                  placeholder="جستجوی فیلم و سریال..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="w-64 bg-background/50"
@@ -141,26 +142,27 @@ export default function Header() {
 
           {/* Mobile menu */}
           <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-            <SheetTrigger asChild className="md:hidden">
+            <SheetTrigger asChild className="lg:hidden">
               <Button variant="ghost" size="icon">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
             <SheetContent
+              dir="rtl"
               side="bottom"
               className="h-[85vh] rounded-t-3xl p-0 [&>button:last-child]:hidden"
               aria-describedby={undefined}
             >
-              <SheetTitle className="sr-only">Navigation</SheetTitle>
+              <SheetTitle className="sr-only">ناوبری</SheetTitle>
 
               <div className="flex h-full flex-col">
                 {/* Header */}
                 <div className="flex items-start justify-between px-5 pt-6 pb-4">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-widest text-primary/60">
-                      Navigation
+                      ناوبری
                     </p>
-                    <h2 className="mt-0.5 text-xl font-bold">Browse</h2>
+                    <h2 className="mt-0.5 text-xl font-bold">مرور</h2>
                   </div>
                   <SheetClose className="rounded-full bg-white/[0.06] p-2 hover:bg-white/10 transition-colors">
                     <X className="h-4 w-4 text-muted-foreground" />
@@ -171,13 +173,13 @@ export default function Header() {
                 <div className="px-5 pb-5">
                   <form onSubmit={handleSearch}>
                     <div className="relative">
-                      <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/40" />
+                      <Search className="absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/40" />
                       <Input
                         type="search"
-                        placeholder="Search movies, shows..."
+                        placeholder="جستجوی فیلم و سریال..."
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        className="h-11 rounded-xl border-white/[0.06] bg-white/[0.04] pl-10 text-sm placeholder:text-muted-foreground/30 focus:border-primary/30 focus:bg-white/[0.06]"
+                        className="h-11 rounded-xl border-white/[0.06] bg-white/[0.04] pr-10 text-sm placeholder:text-muted-foreground/30 focus:border-primary/30 focus:bg-white/[0.06]"
                       />
                     </div>
                   </form>
@@ -186,7 +188,7 @@ export default function Header() {
                 {/* Section label */}
                 <div className="px-5 pb-2">
                   <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/40">
-                    Menu
+                    منو
                   </p>
                 </div>
 
@@ -198,7 +200,7 @@ export default function Header() {
                     const isWatchlist = link.href === "/watchlist";
                     const subtitle =
                       isWatchlist && watchlistItems.length > 0
-                        ? `${watchlistItems.length} title${watchlistItems.length !== 1 ? "s" : ""} saved`
+                        ? `${watchlistItems.length.toLocaleString("fa-IR")} فیلم ذخیره‌شده`
                         : link.subtitle;
 
                     return (
@@ -248,7 +250,7 @@ export default function Header() {
                             {watchlistItems.length}
                           </span>
                         ) : (
-                          <ChevronRight
+                          <ChevronLeft
                             className={cn(
                               "h-4 w-4 shrink-0",
                               isActive
@@ -267,10 +269,10 @@ export default function Header() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-[12px] font-medium text-primary/40">
-                        Screenbox v3
+                        فیلم‌چین
                       </p>
                       <p className="text-[11px] text-muted-foreground/25">
-                        Last updated Mar 2026
+                        پیشنهاد فیلم بر اساس سلیقه‌ت
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
