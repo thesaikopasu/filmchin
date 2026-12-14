@@ -3,12 +3,19 @@
 import { RatingBadge } from "@/components/media/rating-badge";
 import { VideoPlayer } from "@/components/media/video-player";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useSeen } from "@/hooks/use-seen";
 import { getBackdropURL, getPosterURL, humanizeDuration } from "@/lib/movies";
 import { cn } from "@/lib/utils";
 import { Genre } from "@/types/common";
 import { MovieDetails } from "@/types/movies";
-import { Dice5, Eye, Loader2, Shuffle } from "lucide-react";
+import { ChevronDown, Dice5, Eye, Loader2, Shuffle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useTransition } from "react";
@@ -117,29 +124,43 @@ export default function SurprisePage() {
           ))}
         </div>
 
-        {/* Genre filter (genre mode only): wrapping chips, all reachable */}
+        {/* Genre filter (genre mode only): one dropdown row, phone-friendly */}
         {mode === "genre" && (
-          <div>
-            <p className="mb-2 text-xs font-medium text-muted-foreground">
-              ژانر رو انتخاب کن
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {genres.map((genre) => (
-                <button
-                  key={genre.id}
-                  onClick={() => setSelectedGenre(genre.id)}
-                  className={cn(
-                    "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                    selectedGenre === genre.id
-                      ? "bg-primary text-primary-foreground"
-                      : "glass hover:bg-white/10",
-                  )}
-                >
-                  {genre.name}
-                </button>
-              ))}
-            </div>
-          </div>
+          <DropdownMenu dir="rtl">
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                disabled={genres.length === 0}
+                aria-label="انتخاب ژانر"
+                className="glass flex h-12 w-full items-center justify-between gap-2 rounded-xl px-4 text-base font-medium transition-colors hover:bg-white/10 disabled:opacity-50 sm:max-w-sm"
+              >
+                <span className={selectedGenre === undefined ? "text-muted-foreground" : undefined}>
+                  {genres.find((genre) => genre.id === selectedGenre)?.name ??
+                    (genres.length === 0 ? "در حال بارگذاری ژانرها…" : "انتخاب ژانر")}
+                </span>
+                <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              className="max-h-[60vh] w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto rounded-xl p-1.5"
+            >
+              <DropdownMenuRadioGroup
+                value={selectedGenre === undefined ? "" : String(selectedGenre)}
+                onValueChange={(value) => setSelectedGenre(Number(value))}
+              >
+                {genres.map((genre) => (
+                  <DropdownMenuRadioItem
+                    key={genre.id}
+                    value={String(genre.id)}
+                    className="min-h-11 cursor-pointer rounded-lg px-3 text-base"
+                  >
+                    {genre.name}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 
