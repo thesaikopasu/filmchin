@@ -96,16 +96,31 @@ export async function getRandomMovie(
     const excluded = new Set(excludeIds);
 
     // Pick a random page, skipping already-seen films; retry a few pages
-    // in case a whole page happens to be seen already.
+    // in case a whole page happens to be seen already. TMDB has no
+    // Persian translation for some titles and returns the English title
+    // even under fa-IR, so keep drawing until the pick actually has a
+    // Persian title; otherwise the first film on entering the page (or
+    // after choosing a genre) can show up fully English. The first
+    // non-Persian candidate is kept as a fallback so a pick is still
+    // returned if no translated title turns up.
+    const hasPersianTitle = (title: string) =>
+      /[\u0600-\u06FF]/.test(title);
     let movie: Movie | undefined;
-    for (let attempt = 0; attempt < 6 && !movie; attempt++) {
+    let fallback: Movie | undefined;
+    for (let attempt = 0; attempt < 10 && !movie; attempt++) {
       const randomPage = Math.floor(Math.random() * maxPage) + 1;
       const data = await discoverMovies({ ...params, page: randomPage });
       const candidates = data.results.filter((m) => !excluded.has(m.id));
-      if (candidates.length > 0) {
-        movie = candidates[Math.floor(Math.random() * candidates.length)];
+      if (candidates.length === 0) continue;
+      const persian = candidates.filter((m) => hasPersianTitle(m.title));
+      if (persian.length > 0) {
+        movie = persian[Math.floor(Math.random() * persian.length)];
+      } else if (!fallback) {
+        fallback =
+          candidates[Math.floor(Math.random() * candidates.length)];
       }
     }
+    movie = movie ?? fallback;
 
     if (!movie) return null;
 
