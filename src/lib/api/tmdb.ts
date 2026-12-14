@@ -236,6 +236,8 @@ export async function discoverMovies(
     queryParams["vote_count.gte"] = String(params["vote_count.gte"]);
   if (params.with_original_language)
     queryParams.with_original_language = params.with_original_language;
+  if (params.with_origin_country)
+    queryParams.with_origin_country = params.with_origin_country;
   if (params.with_watch_providers)
     queryParams.with_watch_providers = params.with_watch_providers;
   if (params.watch_region)

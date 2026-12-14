@@ -72,16 +72,29 @@ function pickTastePool(): TastePool {
   };
 }
 
+// Special dropdown option «فیلم هندی»: TMDB has no Indian genre, so it
+// is a sentinel id (mirrored in page.tsx) that filters discover by
+// origin country instead of genre.
+const INDIAN_FILM_ID = -1;
+
 export async function getRandomMovie(
   genreId?: number,
   excludeIds: number[] = [],
 ) {
   const pool = genreId ? null : pickTastePool();
+  const indian = genreId === INDIAN_FILM_ID;
   const params: DiscoverParams = {
     sort_by: pool ? pool.sortBy : "popularity.desc",
     "vote_average.gte": pool ? pool.voteAverageGte : genreId === 35 ? 6.5 : 7,
-    "vote_count.gte": pool ? pool.voteCountGte : 300,
-    with_genres: pool ? pool.withGenres : String(genreId),
+    // Indian pool is small (54 films at 300 votes); 100 keeps ~177
+    // well-rated titles so picks do not repeat constantly.
+    "vote_count.gte": pool ? pool.voteCountGte : indian ? 100 : 300,
+    with_genres: pool
+      ? pool.withGenres
+      : indian
+        ? undefined
+        : String(genreId),
+    with_origin_country: indian ? "IN" : undefined,
     page: 1,
   };
   try {

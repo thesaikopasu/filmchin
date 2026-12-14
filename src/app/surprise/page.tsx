@@ -21,6 +21,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { getGenres, getRandomMovie } from "./actions";
 
+// Special «فیلم هندی» dropdown option; sentinel id mirrored in
+// actions.tsx, where it filters TMDB discover by origin country.
+const INDIAN_FILM_ID = -1;
+
 interface MovieResult {
   movie: MovieDetails;
   trailerKey: string | null;
@@ -135,8 +139,13 @@ export default function SurprisePage() {
                 className="glass flex h-12 w-full items-center justify-between gap-2 rounded-xl px-4 text-base font-medium transition-colors hover:bg-white/10 disabled:opacity-50 sm:max-w-sm"
               >
                 <span className={selectedGenre === undefined ? "text-muted-foreground" : undefined}>
-                  {genres.find((genre) => genre.id === selectedGenre)?.name ??
-                    (genres.length === 0 ? "در حال بارگذاری ژانرها…" : "انتخاب ژانر")}
+                  {selectedGenre === INDIAN_FILM_ID
+                    ? "فیلم هندی"
+                    : (genres.find((genre) => genre.id === selectedGenre)
+                        ?.name ??
+                      (genres.length === 0
+                        ? "در حال بارگذاری ژانرها…"
+                        : "انتخاب ژانر"))}
                 </span>
                 <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground" />
               </button>
@@ -149,6 +158,12 @@ export default function SurprisePage() {
                 value={selectedGenre === undefined ? "" : String(selectedGenre)}
                 onValueChange={(value) => setSelectedGenre(Number(value))}
               >
+                <DropdownMenuRadioItem
+                  value={String(INDIAN_FILM_ID)}
+                  className="min-h-11 cursor-pointer rounded-lg px-3 text-base"
+                >
+                  فیلم هندی
+                </DropdownMenuRadioItem>
                 {genres.map((genre) => (
                   <DropdownMenuRadioItem
                     key={genre.id}
