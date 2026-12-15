@@ -126,6 +126,37 @@ export async function fetchMovieRecommendations(
   return tmdbFetch(`/movie/${id}/recommendations`);
 }
 
+export async function fetchMovieSimilar(
+  id: number,
+): Promise<TMDBPaginatedResponse<Movie>> {
+  return tmdbFetch(`/movie/${id}/similar`);
+}
+
+/**
+ * «فیلم‌های مشابه»: TMDB recommendations (based on user behaviour,
+ * usually the strongest matches) merged with similar (genre/keyword
+ * based), deduped, recommendations first. Obscure titles with almost
+ * no votes are dropped so the row stays recognisable.
+ */
+export async function fetchSimilarMovies(id: number): Promise<Movie[]> {
+  const [recommendations, similar] = await Promise.all([
+    fetchMovieRecommendations(id).catch(() => null),
+    fetchMovieSimilar(id).catch(() => null),
+  ]);
+  const seen = new Set<number>([id]);
+  const merged: Movie[] = [];
+  for (const movie of [
+    ...(recommendations?.results ?? []),
+    ...(similar?.results ?? []),
+  ]) {
+    if (seen.has(movie.id) || !movie.poster_path) continue;
+    if ((movie.vote_count ?? 0) < 50) continue;
+    seen.add(movie.id);
+    merged.push(movie);
+  }
+  return merged;
+}
+
 export async function fetchMovieWatchProviders(
   id: number,
 ): Promise<WatchProvidersResponse> {
@@ -175,6 +206,32 @@ export async function fetchTVRecommendations(
   return tmdbFetch(`/tv/${id}/recommendations`);
 }
 
+export async function fetchTVSimilar(
+  id: number,
+): Promise<TMDBPaginatedResponse<TVShow>> {
+  return tmdbFetch(`/tv/${id}/similar`);
+}
+
+/** «سریال‌های مشابه»: recommendations merged with similar, deduped. */
+export async function fetchSimilarTVShows(id: number): Promise<TVShow[]> {
+  const [recommendations, similar] = await Promise.all([
+    fetchTVRecommendations(id).catch(() => null),
+    fetchTVSimilar(id).catch(() => null),
+  ]);
+  const seen = new Set<number>([id]);
+  const merged: TVShow[] = [];
+  for (const show of [
+    ...(recommendations?.results ?? []),
+    ...(similar?.results ?? []),
+  ]) {
+    if (seen.has(show.id) || !show.poster_path) continue;
+    if ((show.vote_count ?? 0) < 50) continue;
+    seen.add(show.id);
+    merged.push(show);
+  }
+  return merged;
+}
+
 export async function fetchTVWatchProviders(
   id: number,
 ): Promise<WatchProvidersResponse> {
@@ -185,7 +242,33 @@ export async function fetchTVSeasonDetails(
   tvId: number,
   seasonNumber: number,
 ): Promise<SeasonDetails> {
-  return tmdbFetch(`/tv/${tvId}/season/${seasonNumber}`);
+  const season = await tmdbFetch<SeasonDetails>(
+    `/tv/${tvId}/season/${seasonNumber}`,
+  );
+  // Episode overviews are often untranslated under fa-IR; fill the
+  // gaps from English instead of showing blanks (names stay as-is).
+  const missing =
+    !season.overview?.trim() ||
+    (season.episodes ?? []).some((ep) => !ep.overview?.trim());
+  if (missing) {
+    const english = await tmdbFetch<SeasonDetails>(
+      `/tv/${tvId}/season/${seasonNumber}`,
+      { language: "en-US" },
+    ).catch(() => null);
+    if (english) {
+      if (!season.overview?.trim()) season.overview = english.overview;
+      const byNumber = new Map(
+        (english.episodes ?? []).map((ep) => [ep.episode_number, ep]),
+      );
+      for (const episode of season.episodes ?? []) {
+        if (!episode.overview?.trim()) {
+          episode.overview =
+            byNumber.get(episode.episode_number)?.overview ?? "";
+        }
+      }
+    }
+  }
+  return season;
 }
 
 // ── Genres ──

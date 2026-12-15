@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaCard } from "@/components/media/media-card";
 import { RatingBadge } from "@/components/media/rating-badge";
 import { VideoPlayer } from "@/components/media/video-player";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +22,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
-import { getGenres, getRandomMovie } from "./actions";
+import { getGenres, getRandomMovie, getSimilarMovies } from "./actions";
 
 // Special «فیلم هندی» dropdown option; sentinel id mirrored in
 // actions.tsx, where it filters TMDB discover by origin country.
@@ -46,6 +47,9 @@ function SurprisePageInner() {
   // Poster/backdrop fade in once loaded instead of popping in.
   const [loadedPoster, setLoadedPoster] = useState<string | null>(null);
   const [loadedBackdrop, setLoadedBackdrop] = useState<string | null>(null);
+  const [similar, setSimilar] = useState<
+    Awaited<ReturnType<typeof getSimilarMovies>>
+  >([]);
   const { items: seenItems, add: addSeen } = useSeen();
   const seenIdsKey = seenItems.map((i) => i.id).join(",");
 
@@ -76,6 +80,25 @@ function SurprisePageInner() {
       setHasLoaded(true);
     });
   }, [mode, selectedGenre, seenIdsKey]);
+
+  // «فیلم‌های مشابه» loads after the pick is on screen; it never
+  // blocks or delays the main suggestion.
+  const pickedId = result?.movie.id;
+  useEffect(() => {
+    setSimilar([]);
+    if (!pickedId) return;
+    let cancelled = false;
+    const excludeIds = seenIdsKey ? seenIdsKey.split(",").map(Number) : [];
+    getSimilarMovies(pickedId, excludeIds).then((movies) => {
+      if (!cancelled) setSimilar(movies);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // seenIdsKey intentionally omitted: refetching on every «دیدمش»
+    // is wasteful; seen titles are filtered out at render below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickedId]);
 
   // Auto-shuffle on first load and filter change
   useEffect(() => {
@@ -401,6 +424,46 @@ function SurprisePageInner() {
           </div>
         </motion.section>
       )}
+
+      {/* Similar films for the current pick */}
+      {result &&
+        similar.filter((m) => !seenItems.some((s) => s.id === m.id)).length >
+          0 && (
+          <motion.section
+            key={`similar-${result.movie.id}`}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: isPending ? 0.4 : 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-8"
+          >
+            <h2 className="text-xl font-bold text-primary sm:text-2xl">
+              فیلم‌های مشابه
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              اگه این فیلم رو دوست داشتی، اینا رو هم ببین.
+            </p>
+            <div
+              className="-mx-4 mt-4 flex gap-4 overflow-x-auto px-4 pb-4 sm:-mx-8 sm:px-8"
+              style={{ scrollbarWidth: "none" }}
+            >
+              {similar
+                .filter((m) => !seenItems.some((s) => s.id === m.id))
+                .map((movie, i) => (
+                  <div key={movie.id} className="w-32 shrink-0 sm:w-36">
+                    <MediaCard
+                      id={movie.id}
+                      title={movie.title}
+                      posterPath={movie.posterPath}
+                      rating={movie.rating}
+                      year={movie.year}
+                      mediaType="movie"
+                      index={i}
+                    />
+                  </div>
+                ))}
+            </div>
+          </motion.section>
+        )}
 
       {/* Genre mode, nothing picked yet */}
       {mode === "genre" && selectedGenre === undefined && !result && (

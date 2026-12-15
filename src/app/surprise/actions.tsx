@@ -4,6 +4,7 @@ import {
   discoverMovies,
   fetchMovieDetails,
   fetchMovieGenres,
+  fetchSimilarMovies,
   fetchMovieVideos,
 } from "@/lib/api/tmdb";
 import { DiscoverParams } from "@/lib/api/types";
@@ -160,5 +161,32 @@ export async function getRandomMovie(
   } catch {
     // Most likely a missing/invalid TMDB API key; UI shows a hint.
     return null;
+  }
+}
+
+/**
+ * «فیلم‌های مشابه» for the current pick. Called separately after the
+ * pick renders, so it never delays the main suggestion. Seen films
+ * (and the pick itself) are excluded.
+ */
+export async function getSimilarMovies(
+  movieId: number,
+  excludeIds: number[] = [],
+) {
+  try {
+    const excluded = new Set(excludeIds);
+    const similar = await fetchSimilarMovies(movieId);
+    return similar
+      .filter((movie) => !excluded.has(movie.id))
+      .slice(0, 12)
+      .map((movie) => ({
+        id: movie.id,
+        title: movie.title,
+        posterPath: movie.poster_path,
+        rating: movie.vote_average,
+        year: movie.release_date ?? "",
+      }));
+  } catch {
+    return [];
   }
 }

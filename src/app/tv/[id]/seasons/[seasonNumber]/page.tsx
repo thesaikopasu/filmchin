@@ -12,6 +12,7 @@ import {
   formatDate,
   formatYear,
   humanizeDuration,
+  persianSeasonName,
 } from "@/lib/movies";
 import { cn } from "@/lib/utils";
 import { Calendar, Clock, Play } from "lucide-react";
@@ -32,11 +33,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       fetchTVSeasonDetails(Number(id), Number(seasonNumber)),
     ]);
     return {
-      title: `${show.name} - ${season.name} | Screenbox`,
-      description: season.overview || `${show.name} ${season.name} episodes`,
+      title: `${show.name} - ${persianSeasonName(season.name, Number(seasonNumber))} | فیلم‌چین`,
+      description: season.overview || `قسمت‌های ${persianSeasonName(season.name, Number(seasonNumber))} ${show.name}`,
     };
   } catch {
-    return { title: "Season Not Found" };
+    return { title: "فصل پیدا نشد | فیلم‌چین" };
   }
 }
 
@@ -106,13 +107,13 @@ export default async function SeasonPage({ params }: Props) {
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber px-3 py-1 text-xs font-bold text-amber-foreground">
                 <Play className="h-3 w-3" fill="currentColor" />
-                Best Rated Episode
+                بهترین قسمت فصل
               </span>
               <RatingBadge rating={heroEpisode.vote_average} size="sm" />
             </div>
 
             <p className="text-sm text-white/50">
-              Episode {heroEpisode.episode_number}
+              قسمت {heroEpisode.episode_number.toLocaleString("fa-IR")}
             </p>
             <h2 className="font-display text-2xl font-bold text-white sm:text-3xl lg:text-4xl">
               {heroEpisode.name}
@@ -135,7 +136,7 @@ export default async function SeasonPage({ params }: Props) {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <VideoPlayer
                 videoKey={trailerKey}
-                title={`${show.name} - Trailer`}
+                title={`تریلر ${show.name}`}
               />
             </div>
 
@@ -145,20 +146,20 @@ export default async function SeasonPage({ params }: Props) {
       )}
 
       {/* Header + Season nav */}
-      <div className="space-y-5 px-4 sm:px-8">
+      <div dir="rtl" className="space-y-5 px-4 sm:px-8">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Link href={`/tv/${showId}`} className="hover:text-primary transition-colors">
             {show.name}
           </Link>
           <span>/</span>
-          <span className="text-foreground">{season.name}</span>
+          <span className="text-foreground">{persianSeasonName(season.name, seasonNum)}</span>
         </div>
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="font-display text-3xl font-bold text-primary sm:text-4xl">
-              {season.name}
+              {persianSeasonName(season.name, seasonNum)}
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               {season.air_date && (
@@ -167,7 +168,7 @@ export default async function SeasonPage({ params }: Props) {
                   {formatYear(season.air_date)}
                 </span>
               )}
-              <span>{episodes.length} episodes</span>
+              <span>{episodes.length.toLocaleString("fa-IR")} قسمت</span>
               {season.vote_average > 0 && (
                 <RatingBadge rating={season.vote_average} size="sm" />
               )}
@@ -186,7 +187,7 @@ export default async function SeasonPage({ params }: Props) {
             {trailerKey && (
               <VideoPlayer
                 videoKey={trailerKey}
-                title={`${show.name} - Trailer`}
+                title={`تریلر ${show.name}`}
               />
             )}
             <ProviderList providers={providers} />
@@ -210,7 +211,7 @@ export default async function SeasonPage({ params }: Props) {
                     : "glass hover:bg-white/10",
                 )}
               >
-                S{s.season_number}
+                فصل {s.season_number.toLocaleString("fa-IR")}
               </Link>
             ))}
           </div>
@@ -218,8 +219,8 @@ export default async function SeasonPage({ params }: Props) {
       </div>
 
       {/* Episode list */}
-      <section className="space-y-3 px-4 sm:px-8">
-        <h2 className="text-lg font-bold text-primary">All Episodes</h2>
+      <section dir="rtl" className="space-y-3 px-4 sm:px-8">
+        <h2 className="text-lg font-bold text-primary">قسمت‌ها</h2>
 
         <div className="space-y-2">
           {[...episodes].sort((a, b) => a.episode_number - b.episode_number).map(
@@ -241,7 +242,7 @@ export default async function SeasonPage({ params }: Props) {
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-muted">
                       <span className="text-lg font-bold text-muted-foreground">
-                        E{episode.episode_number}
+                        {episode.episode_number.toLocaleString("fa-IR")}
                       </span>
                     </div>
                   )}
@@ -258,7 +259,7 @@ export default async function SeasonPage({ params }: Props) {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-xs text-muted-foreground">
-                        Episode {episode.episode_number}
+                        قسمت {episode.episode_number.toLocaleString("fa-IR")}
                       </p>
                       <p className="text-sm font-semibold leading-tight sm:text-base">
                         {episode.name}
@@ -280,7 +281,7 @@ export default async function SeasonPage({ params }: Props) {
                   )}
 
                   {episode.overview && (
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-foreground/50 sm:text-sm">
+                    <p className="mt-1 line-clamp-3 text-xs leading-6 text-foreground/60 sm:text-sm sm:leading-7">
                       {episode.overview}
                     </p>
                   )}

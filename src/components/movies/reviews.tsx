@@ -19,7 +19,7 @@ export default function Reviews({ reviews }: ReviewsProps) {
 
   return (
     <section className="space-y-4 px-4 sm:px-8">
-      <h2 className="text-xl font-bold text-primary sm:text-2xl">Reviews</h2>
+      <h2 className="text-xl font-bold text-primary sm:text-2xl">نقدها</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {reviews.map((review) => (
           <Dialog key={review.id}>
@@ -45,7 +45,7 @@ export default function Reviews({ reviews }: ReviewsProps) {
               </button>
             </DialogTrigger>
             <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
-              <DialogTitle>{review.author}&apos;s Review</DialogTitle>
+              <DialogTitle>نقد {review.author}</DialogTitle>
               <div className="space-y-4 pt-2">
                 {review.author_details.rating && (
                   <RatingBadge rating={review.author_details.rating} />

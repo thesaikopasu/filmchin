@@ -13,7 +13,7 @@ export default function Cast({ cast }: CastProps) {
   return (
     <section className="space-y-4">
       <h2 className="px-4 text-xl font-bold text-primary sm:px-8 sm:text-2xl">
-        Cast
+        بازیگران
       </h2>
       <div
         className="flex gap-4 overflow-x-auto px-4 pb-4 sm:px-8"
@@ -37,7 +37,7 @@ export default function Cast({ cast }: CastProps) {
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-muted">
                   <span className="text-xs text-muted-foreground">
-                    No Photo
+                    بدون عکس
                   </span>
                 </div>
               )}

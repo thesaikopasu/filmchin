@@ -3,7 +3,7 @@
 import {
   fetchMovieCredits,
   fetchMovieDetails,
-  fetchMovieRecommendations,
+  fetchSimilarMovies,
   fetchMovieReviews,
   fetchMovieVideos,
   fetchMovieWatchProviders,
@@ -16,7 +16,7 @@ export async function getMoviePageData(id: number) {
       fetchMovieCredits(id),
       fetchMovieVideos(id),
       fetchMovieReviews(id),
-      fetchMovieRecommendations(id),
+      fetchSimilarMovies(id),
       fetchMovieWatchProviders(id),
     ]);
 
@@ -34,7 +34,7 @@ export async function getMoviePageData(id: number) {
     credits,
     trailerKey: trailer?.key ?? null,
     reviews: reviews.results.slice(0, 10),
-    recommendations: recommendations.results.slice(0, 20),
+    recommendations: recommendations.slice(0, 20),
     watchProviders: watchProviders.results?.US ?? undefined,
   };
 }

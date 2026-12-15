@@ -30,6 +30,15 @@ function statusStyle(status: string) {
   }
 }
 
+const STATUS_FA: Record<string, string> = {
+  "Returning Series": "در حال پخش",
+  Ended: "پایان‌یافته",
+  Canceled: "لغوشده",
+  "In Production": "در حال ساخت",
+  Planned: "برنامه‌ریزی‌شده",
+  Pilot: "قسمت آزمایشی",
+};
+
 function statusDot(status: string) {
   if (status === "Returning Series" || status === "In Production") {
     return "bg-current animate-pulse";
@@ -100,10 +109,10 @@ export default function TVHero({
                     statusDot(show.status),
                   )}
                 />
-                {show.status}
+                {STATUS_FA[show.status] ?? show.status}
               </span>
               <span className="text-muted-foreground">
-                {show.vote_count.toLocaleString()} votes
+                {show.vote_count.toLocaleString("fa-IR")} رأی
               </span>
             </div>
 
@@ -123,15 +132,14 @@ export default function TVHero({
               <span>{yearRange}</span>
               <span>&#183;</span>
               <span>
-                {show.number_of_seasons} Season
-                {show.number_of_seasons !== 1 ? "s" : ""}
+{show.number_of_seasons.toLocaleString("fa-IR")} فصل
               </span>
               <span>&#183;</span>
-              <span>{show.number_of_episodes} Episodes</span>
+              <span>{show.number_of_episodes.toLocaleString("fa-IR")} قسمت</span>
               {show.episode_run_time.length > 0 && (
                 <>
                   <span>&#183;</span>
-                  <span>{show.episode_run_time[0]}m per ep</span>
+                  <span>هر قسمت {show.episode_run_time[0].toLocaleString("fa-IR")} دقیقه</span>
                 </>
               )}
             </div>
@@ -161,7 +169,7 @@ export default function TVHero({
                 )}
                 {show.networks.length > 3 && (
                   <span className="text-xs text-muted-foreground">
-                    +{show.networks.length - 3} more
+                    +{(show.networks.length - 3).toLocaleString("fa-IR")} شبکه‌ی دیگه
                   </span>
                 )}
               </div>
@@ -185,7 +193,7 @@ export default function TVHero({
             {show.created_by?.length > 0 && (
               <div className="flex items-center gap-2 text-sm">
                 <Clapperboard className="h-4 w-4 text-muted-foreground" />
-                <span className="text-muted-foreground">Created by</span>
+                <span className="text-muted-foreground">سازنده:</span>
                 <span className="font-medium">
                   {show.created_by.map((c) => c.name).join(", ")}
                 </span>
@@ -196,7 +204,7 @@ export default function TVHero({
             <div className="flex flex-wrap gap-3 pt-2">
               <VideoPlayer
                 videoKey={trailerKey}
-                title={`${show.name} - Trailer`}
+                title={`تریلر ${show.name}`}
               />
               <WatchlistButton
                 id={show.id}
@@ -214,11 +222,11 @@ export default function TVHero({
                 <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-green-400" />
                 <div className="space-y-0.5">
                   <p className="text-xs font-bold uppercase tracking-wider text-green-400">
-                    Next Episode
+                    قسمت بعدی
                   </p>
                   <p className="text-sm font-medium">
-                    S{show.next_episode_to_air.season_number}E
-                    {show.next_episode_to_air.episode_number}:{" "}
+                    فصل {show.next_episode_to_air.season_number.toLocaleString("fa-IR")}،
+                    قسمت {show.next_episode_to_air.episode_number.toLocaleString("fa-IR")}:{" "}
                     {show.next_episode_to_air.name}
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -233,11 +241,11 @@ export default function TVHero({
                 <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
                 <div className="space-y-0.5">
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Last Episode
+                    آخرین قسمت
                   </p>
                   <p className="text-sm font-medium">
-                    S{show.last_episode_to_air.season_number}E
-                    {show.last_episode_to_air.episode_number}:{" "}
+                    فصل {show.last_episode_to_air.season_number.toLocaleString("fa-IR")}،
+                    قسمت {show.last_episode_to_air.episode_number.toLocaleString("fa-IR")}:{" "}
                     {show.last_episode_to_air.name}
                   </p>
                   <p className="text-xs text-muted-foreground">

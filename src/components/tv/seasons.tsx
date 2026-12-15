@@ -1,5 +1,5 @@
 import { RatingBadge } from "@/components/media/rating-badge";
-import { formatYear, getPosterURL } from "@/lib/movies";
+import { formatYear, getPosterURL, persianSeasonName } from "@/lib/movies";
 import { Season } from "@/types/tv";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,7 +17,7 @@ export default function Seasons({ showId, seasons }: SeasonsProps) {
   return (
     <section className="space-y-4">
       <h2 className="px-4 text-xl font-bold text-primary sm:px-8 sm:text-2xl">
-        Seasons
+        فصل‌ها
       </h2>
 
       <div
@@ -33,8 +33,8 @@ export default function Seasons({ showId, seasons }: SeasonsProps) {
             <div className="relative aspect-[2/3] overflow-hidden rounded-lg">
               {season.poster_path ? (
                 <Image
-                  src={getPosterURL(season.poster_path, "medium")}
-                  alt={season.name}
+                  src={getPosterURL(season.poster_path, "small")}
+                  alt={persianSeasonName(season.name, season.season_number)}
                   fill
                   className="object-cover transition-transform duration-300 group-hover:scale-105"
                   sizes="160px"
@@ -42,7 +42,7 @@ export default function Seasons({ showId, seasons }: SeasonsProps) {
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-muted">
                   <span className="text-2xl font-bold text-muted-foreground">
-                    S{season.season_number}
+                    {season.season_number.toLocaleString("fa-IR")}
                   </span>
                 </div>
               )}
@@ -54,10 +54,10 @@ export default function Seasons({ showId, seasons }: SeasonsProps) {
             </div>
             <div>
               <p className="truncate text-sm font-medium transition-colors group-hover:text-primary">
-                {season.name}
+                {persianSeasonName(season.name, season.season_number)}
               </p>
               <p className="text-xs text-muted-foreground">
-                {season.episode_count} episodes
+                {season.episode_count.toLocaleString("fa-IR")} قسمت
                 {season.air_date
                   ? ` \u00B7 ${formatYear(season.air_date)}`
                   : ""}

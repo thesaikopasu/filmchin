@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const { movie } = await getMoviePageData(Number(id));
     return {
-      title: `${movie.title} | Screenbox`,
+      title: `${movie.title} | فیلم‌چین`,
       description: movie.overview,
       openGraph: {
         title: movie.title,
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
     };
   } catch {
-    return { title: "Movie Not Found" };
+    return { title: "فیلم پیدا نشد | فیلم‌چین" };
   }
 }
 
@@ -68,7 +68,7 @@ export default async function MoviePage({ params }: Props) {
             href={`/collections/${movie.belongs_to_collection.id}`}
             className="glass block rounded-lg p-4 transition-colors hover:bg-white/10"
           >
-            <p className="text-sm text-muted-foreground">Part of</p>
+            <p className="text-sm text-muted-foreground">بخشی از مجموعه</p>
             <p className="text-lg font-semibold text-primary">
               {movie.belongs_to_collection.name}
             </p>
@@ -81,7 +81,7 @@ export default async function MoviePage({ params }: Props) {
       <Reviews reviews={reviews} />
 
       {recommendations.length > 0 && (
-        <MediaCarousel title="More Like This">
+        <MediaCarousel title="فیلم‌های مشابه">
           {recommendations.map((rec, i) => (
             <div key={rec.id} className="w-[160px] shrink-0 sm:w-[185px]">
               <MediaCard

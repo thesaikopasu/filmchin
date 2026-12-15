@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const { show } = await getTVShowPageData(Number(id));
     return {
-      title: `${show.name} | Screenbox`,
+      title: `${show.name} | فیلم‌چین`,
       description: show.overview,
       openGraph: {
         title: show.name,
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
     };
   } catch {
-    return { title: "TV Show Not Found" };
+    return { title: "سریال پیدا نشد | فیلم‌چین" };
   }
 }
 
@@ -81,10 +81,10 @@ export default async function TVShowPage({ params }: Props) {
             </div>
             <div>
               <h2 className="text-xl font-bold text-primary sm:text-2xl">
-                Cast
+                بازیگران
               </h2>
               <p className="text-xs text-muted-foreground">
-                {credits.cast.length} credited member{credits.cast.length !== 1 ? "s" : ""}
+                {credits.cast.length.toLocaleString("fa-IR")} نفر
               </p>
             </div>
           </div>
@@ -138,7 +138,7 @@ export default async function TVShowPage({ params }: Props) {
 
       {/* Recommendations */}
       {recommendations.length > 0 && (
-        <MediaCarousel title="More Like This">
+        <MediaCarousel title="سریال‌های مشابه">
           {recommendations.map((rec, i) => (
             <div key={rec.id} className="w-[160px] shrink-0 sm:w-[185px]">
               <MediaCard

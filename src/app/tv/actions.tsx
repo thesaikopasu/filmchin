@@ -2,7 +2,7 @@
 
 import {
   fetchTVCredits,
-  fetchTVRecommendations,
+  fetchSimilarTVShows,
   fetchTVReviews,
   fetchTVShowDetails,
   fetchTVVideos,
@@ -16,7 +16,7 @@ export async function getTVShowPageData(id: number) {
       fetchTVCredits(id),
       fetchTVVideos(id),
       fetchTVReviews(id),
-      fetchTVRecommendations(id),
+      fetchSimilarTVShows(id),
       fetchTVWatchProviders(id),
     ]);
 
@@ -34,7 +34,7 @@ export async function getTVShowPageData(id: number) {
     credits,
     trailerKey: trailer?.key ?? null,
     reviews: reviews.results.slice(0, 10),
-    recommendations: recommendations.results.slice(0, 20),
+    recommendations: recommendations.slice(0, 20),
     watchProviders: watchProviders.results?.US ?? undefined,
   };
 }
