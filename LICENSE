@@ -19,3 +19,34 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+--------------------------------------------------------------------------------
+Filmchin attribution requirement
+--------------------------------------------------------------------------------
+
+Filmchin (https://filmchin.buildlog.cv) is built by Erfan
+(https://github.com/thesaikopasu) on top of Screenbox, whose code is covered
+by the MIT License above. That MIT grant for the upstream Screenbox code
+remains fully in effect and is not changed by this notice.
+
+The Filmchin additions by Erfan — including the taste-weighted film picker,
+genre and Indian-film picks, seen-films tracking with raw-text import,
+email-code login, Persian localisation, and the same-domain image proxy — are
+provided under the following condition:
+
+If you use Filmchin, or substantial parts of Erfan's additions to it, in a
+website or other public-facing product, you must credit Erfan visibly on your
+site, for example by writing:
+
+    made by Erfan
+
+with "Erfan" linking to https://github.com/thesaikopasu or
+https://filmchin.buildlog.cv. The credit must be reasonably visible to your
+visitors (for example in your site's footer), not hidden.
+
+شرط اعتبار فیلم‌چین: اگه از فیلم‌چین یا بخش‌های اصلی اضافه‌شده‌ش توسط عرفان
+در سایت یا محصول عمومی خودت استفاده می‌کنی، باید توی سایتت به‌صورت واضح به
+عرفان اعتبار بدی؛ مثلاً بنویسی «made by Erfan» و به
+https://github.com/thesaikopasu یا https://filmchin.buildlog.cv لینک بدی.
+اعتبار باید برای بازدیدکننده‌ها به‌طور معقول قابل دیدن باشه (مثلاً توی فوتر
+سایت) و پنهان نباشه.

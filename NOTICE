@@ -1,0 +1,20 @@
+Filmchin — https://filmchin.buildlog.cv
+made by Erfan — https://github.com/thesaikopasu
+powered by TMDB & Screenbox
+
+Filmchin is built on Screenbox (https://github.com/Lazhari/react-movies-finder),
+which is MIT-licensed; see LICENSE for the full MIT text. Film data and
+posters come from TMDB (https://www.themoviedb.org); this product uses the
+TMDB API but is not endorsed or certified by TMDB.
+
+Attribution requirement: if you use Filmchin, or substantial parts of
+Erfan's additions to it, in a website or other public-facing product, you
+must credit Erfan visibly on your site — for example "made by Erfan" linking
+to https://github.com/thesaikopasu or https://filmchin.buildlog.cv, placed
+where visitors can reasonably see it (such as your footer). See LICENSE.
+
+شرط اعتبار: اگه از فیلم‌چین یا بخش‌های اصلی اضافه‌شده‌ش توسط عرفان در سایت
+یا محصول عمومی خودت استفاده می‌کنی، باید توی سایتت به‌صورت واضح به عرفان
+اعتبار بدی؛ مثلاً «made by Erfan» با لینک به
+https://github.com/thesaikopasu یا https://filmchin.buildlog.cv، جایی که
+بازدیدکننده‌ها بتونن ببیننش (مثلاً فوتر سایت). جزئیات در LICENSE.

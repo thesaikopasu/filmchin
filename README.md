@@ -1,117 +1,89 @@
-# Screenbox
+<div dir="rtl">
 
-> Formerly **Movies Finder**. The project has been renamed to Screenbox as of v3. The repository name (`react-movies-finder`) remains unchanged.
+# فیلم‌چین 🎬
 
-A lightweight, open-source movie and TV show discovery app. Browse trending titles, explore genres, build shareable watchlists, and find your next watch. No accounts, no tracking.
+**امشب چی ببینیم؟** فیلم‌چین برات فیلم انتخاب می‌کنه؛ تصادفی، ولی بر اساس سلیقه‌ت. فیلم‌هایی که دیدی هم پیشنهاد نمی‌شن.
 
-Built with Next.js 16, React 19, Tailwind CSS 4, and the TMDB API.
+🌐 نسخه‌ی زنده: **[filmchin.buildlog.cv](https://filmchin.buildlog.cv)**
 
-## Features
+[English README](README.en.md)
 
-- **Home**: trending spotlight hero, horizontal carousels for trending/popular/upcoming
-- **Movie Details**: cinematic hero, trailer player, cast, reviews, recommendations, watch providers, collection links
-- **TV Show Details**: status badges, season browser with episode lists, network logos, next/last episode info
-- **Genres**: backdrop-image genre cards for movies, dedicated TV genre browse with sorting
-- **Upcoming**: discover endpoint with future date range, spotlight hero, countdown badges, grouped by month
-- **Search**: multi-search with results split by Movies/TV Shows
-- **Surprise Me**: random movie picker with genre and streaming provider filters
-- **Watchlist**: localStorage-based, shareable via URL (base64 encoded), bookmark toggle on detail pages
-- **Actors**: cinematic hero with best performances highlight, filmography grouped by decade
-- **Collections**: hero with average rating, movies in release order
-- **Seasons**: per-season episode list with best-rated episode hero, trailer, watch providers
+![صفحه‌ی اصلی فیلم‌چین](docs/screenshots/home.jpg)
 
-## Tech Stack
+## فیلم‌چین چیه؟
 
-| Layer      | Technology                               |
-| ---------- | ---------------------------------------- |
-| Framework  | Next.js 16.2.1 (App Router, Turbopack)   |
-| UI         | React 19, Tailwind CSS 4.2, shadcn/ui v2 |
-| Animation  | Framer Motion 12                         |
-| Icons      | Lucide React                             |
-| API        | TMDB (The Movie Database) v3             |
-| Deployment | Vercel                                   |
+فیلم‌چین یه انتخاب‌کننده‌ی فیلم فارسیه برای وقتایی که انتخاب فیلم از خود فیلم سخت‌تره. وارد بخش فیلم‌چین می‌شی، یه فیلم برات می‌چینه؛ خوشت نیومد، «یه فیلم دیگه» رو می‌زنی. اطلاعات فیلم‌ها فارسیه و سایت برای گوشی و نت ضعیف و فیلترشده‌ی ایران ساخته شده.
 
-## Getting Started
+![چیدن فیلم](docs/screenshots/pick.jpg)
 
-### Prerequisites
+## امکانات
 
-- Node.js 20+
-- A TMDB API key ([get one here](https://www.themoviedb.org/settings/api))
+- **چیدن تصادفی بر اساس سلیقه:** حدود ۶۰٪ فیلم‌های تیره و هوشمند («شاهکار»؛ هیجان‌انگیز، معمایی، جنایی و درام‌های قوی) و حدود ۴۰٪ کمدی‌های شلوغ و بی‌قاعده، با کف امتیاز و تعداد رأی تا فیلم ضعیف پیشنهاد نشه.
+- **چیدن بر اساس ژانر:** ژانر رو انتخاب می‌کنی، از همون ژانر فیلم می‌چینه؛ گزینه‌ی «فیلم هندی» هم جدا هست.
+- **دیده‌ها:** فیلم‌هایی که دیدی رو با جستجو ثبت می‌کنی، یا یه لیست متنی ساده رو یکجا وارد (import) می‌کنی؛ شماره، بولت، امتیاز و سال توی متن خودکار فهمیده می‌شه. فیلم‌های دیده‌شده دیگه پیشنهاد نمی‌شن و با دکمه‌ی «دیدمش» همون لحظه از چرخه حذف می‌شن.
+- **اطلاعات فارسی فیلم:** اسم فارسی، خلاصه‌ی فارسی، ژانرهای فارسی و اسم انگلیسی زیر اسم فارسی. فقط فیلم‌هایی پیشنهاد می‌شن که اسم فارسی دارن.
+- **ورود فقط با کد ایمیلی:** رمز عبور نداره؛ ایمیلت رو می‌دی، کد شش‌رقمی میاد، وارد می‌شی. بدون ورود هم می‌تونی استفاده کنی (حالت مهمان) و دیده‌هات بعد از ورود به حسابت منتقل و بین دستگاه‌ها همگام می‌شن.
+- **موبایل‌محور:** بیشتر کاربرها با گوشی میان؛ چیدمان، دکمه‌ها و انتخاب ژانر برای گوشی طراحی شدن.
+- **سازگار با نت ایران:** مرورگر کاربر فقط به دامنه‌ی خود سایت وصل می‌شه. سرور با TMDB حرف می‌زنه و پوسترها از خود دامنه‌ی سایت با کش طولانی و حجم سبک میان، پس روی نت ضعیف و فیلترشده هم باز می‌شه.
 
-### Setup
+<p align="center">
+  <img src="docs/screenshots/pick-mobile.jpg" alt="فیلم‌چین روی گوشی" width="300">
+</p>
+
+## تکنولوژی‌ها
+
+| بخش | تکنولوژی |
+| --- | --- |
+| فریم‌ورک | Next.js 16 (App Router) و React 19 |
+| رابط کاربری | Tailwind CSS 4، فونت وزیرمتن، فارسی و راست‌چین |
+| داده‌ی فیلم | TMDB API |
+| دیتابیس | Turso (libSQL) — در توسعه‌ی محلی SQLite |
+| ایمیل ورود | Resend |
+| میزبانی | Vercel |
+
+## اجرای محلی
+
+پیش‌نیاز: Node.js 20 یا بالاتر و یه کلید API از [TMDB](https://www.themoviedb.org/settings/api).
 
 ```bash
-git clone https://github.com/Lazhari/react-movies-finder.git
-cd react-movies-finder
+git clone https://github.com/thesaikopasu/filmchin.git
+cd filmchin
 npm install
 ```
 
-Create a `.env.local` file (see `.env.example`):
+یه فایل `.env.local` بساز (از روی `.env.example`) و این متغیرها رو بذار:
 
-```bash
-MOVIE_DB_URL=https://api.themoviedb.org/3
-MOVIE_DB_API_KEY=your_tmdb_api_key_here
-```
+| متغیر | توضیح |
+| --- | --- |
+| `MOVIE_DB_URL` | آدرس API تی‌ام‌دی‌بی: `https://api.themoviedb.org/3` |
+| `MOVIE_DB_API_KEY` | کلید API (v3) تی‌ام‌دی‌بی |
+| `DATABASE_URL` | آدرس دیتابیس Turso (در توسعه‌ی محلی لازم نیست؛ SQLite خودکار ساخته می‌شه) |
+| `DATABASE_AUTH_TOKEN` | توکن دیتابیس Turso |
+| `RESEND_API_KEY` | کلید Resend برای فرستادن کد ورود (در توسعه‌ی محلی لازم نیست؛ کد توی کنسول سرور چاپ می‌شه) |
+| `EMAIL_FROM` | فرستنده‌ی ایمیل ورود، مثل `Filmchin <login@buildlog.cv>` |
 
-### Development
+بعد:
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+و [localhost:3000](http://localhost:3000) رو باز کن.
 
-### Build
+## انتشار (Deploy)
 
-```bash
-npm run build
-npm start
-```
+نسخه‌ی زنده روی Vercel منتشر شده و دیتابیسش روی Turso و ایمیلش با Resend ـه. برای انتشار نسخه‌ی خودت: پروژه رو روی Vercel ایمپورت کن، متغیرهای محیطی بالا رو اونجا بذار و دامنه‌ت رو وصل کن. نکته‌ی مهم برای کاربر ایرانی: هاست بیرون ایران باشه تا سرور بتونه با TMDB حرف بزنه و کاربر فقط به دامنه‌ی تو وصل بشه.
 
-## Project Structure
+## اعتبار
 
-```
-src/
-  app/              # Next.js App Router pages
-    actors/         # Actor detail
-    collections/    # Collection detail
-    genres/         # Movie genre browse
-    movies/         # Movie detail
-    search/         # Search results
-    surprise/       # Random picker
-    tv/             # TV shows, detail, genres, seasons
-    upcoming/       # Upcoming movies
-    watchlist/      # Shareable watchlist
-  components/
-    blocks/         # Header, Footer
-    media/          # MediaCard, MediaCarousel, HeroSlider, RatingBadge,
-                    #   VideoPlayer, ProviderList, WatchlistButton, PhotoGrid
-    movies/         # Movie hero, cast, reviews
-    tv/             # TV hero, seasons
-    actors/         # Actor hero
-    ui/             # shadcn/ui components
-  hooks/            # useWatchlist
-  lib/
-    api/            # TMDB client (tmdb.ts) and types
-    constants.ts    # Image sizes, YouTube embed URL
-    movies.ts       # URL helpers, date formatting
-    utils.ts        # cn() utility
-  types/            # TypeScript interfaces
-```
+ساخته‌ی **[Erfan](https://github.com/thesaikopasu)** — powered by [TMDB](https://www.themoviedb.org) & [Screenbox](https://github.com/Lazhari/react-movies-finder)
 
-## Filmchin accounts
+فیلم‌چین روی پروژه‌ی متن‌باز Screenbox ساخته شده و بخش انتخاب فیلم، دیده‌ها، ورود با کد ایمیلی و فارسی‌سازی‌ها بهش اضافه شده.
 
-Login is email-code only (no password): the user enters an email, receives
-a 6-digit code, and the account is created automatically on first
-verification. Guest mode still works; seen films merge into the account on
-login and sync across devices.
+## لایسنس
 
-Local development needs no setup — a `filmchin.db` SQLite file is used and
-login codes are printed to the server console. In production set
-`DATABASE_URL` / `DATABASE_AUTH_TOKEN` (Turso) and `RESEND_API_KEY` /
-`EMAIL_FROM` (Resend, with a verified sending domain) so codes are emailed.
-See `.env.example`.
+کد پایه‌ی Screenbox تحت لایسنس MIT ـه و متن کاملش توی فایل [LICENSE](LICENSE) سر جاشه.
 
-## License
+**شرط اعتبار فیلم‌چین:** اگه از فیلم‌چین یا بخش‌های اصلی اضافه‌شده‌ش استفاده می‌کنی، باید توی سایتت به‌صورت واضح به عرفان اعتبار بدی؛ مثلاً بنویسی **made by [Erfan](https://github.com/thesaikopasu)** و به [گیت‌هاب عرفان](https://github.com/thesaikopasu) یا [filmchin.buildlog.cv](https://filmchin.buildlog.cv) لینک بدی. جزئیات توی [LICENSE](LICENSE) و [NOTICE](NOTICE).
 
-MIT License. Copyright (c) 2020 Lazhari.
+</div>
