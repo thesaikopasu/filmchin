@@ -8,8 +8,14 @@ import {
   verifyOtpCode,
 } from "@/lib/auth";
 import { databaseConfigured, getDb } from "@/lib/db";
+import {
+  checkRateLimit,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const rateLimit = await checkRateLimit(request, "auth_verify_code");
+  if (!rateLimit.allowed) return rateLimitExceededResponse(rateLimit);
   if (!sameOrigin(request)) {
     return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 });
   }

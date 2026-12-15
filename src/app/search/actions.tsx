@@ -4,14 +4,36 @@ import { fetchMovieGenres, searchMulti, searchPerson } from "@/lib/api/tmdb";
 import { assessBotRisk } from "@/lib/bot-protection";
 import { redirect } from "next/navigation";
 
+function normalizeSearchQuery(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const query = value.trim().replace(/\s+/g, " ");
+  return query && query.length <= 100 ? query : null;
+}
+
 export async function search(formData: FormData) {
-  const query = formData.get("query") as string;
-  if (query?.trim()) {
-    redirect(`/search?query=${encodeURIComponent(query.trim())}`);
+  const query = normalizeSearchQuery(formData.get("query"));
+  if (query) {
+    redirect(`/search?query=${encodeURIComponent(query)}`);
   }
 }
 
-export async function getSearchResults(query: string, page: number = 1) {
+export async function getSearchResults(rawQuery: string, rawPage: number = 1) {
+  const query = normalizeSearchQuery(rawQuery);
+  const page =
+    Number.isSafeInteger(rawPage) && rawPage >= 1 && rawPage <= 500
+      ? rawPage
+      : 1;
+  if (!query) {
+    return {
+      results: [],
+      actors: [],
+      totalPages: 0,
+      totalResults: 0,
+      genres: [],
+      challengeRequired: false as const,
+      challengeMode: undefined,
+    };
+  }
   const botDecision = await assessBotRisk("search");
   if (botDecision.mode !== "allow") {
     return {

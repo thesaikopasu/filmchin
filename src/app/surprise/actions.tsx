@@ -78,11 +78,31 @@ function pickTastePool(): TastePool {
 // is a sentinel id (mirrored in page.tsx) that filters discover by
 // origin country instead of genre.
 const INDIAN_FILM_ID = -1;
+const VALID_GENRE_IDS = new Set([
+  INDIAN_FILM_ID,
+  28, 12, 16, 35, 80, 99, 18, 10751, 14, 36, 27, 10402, 9648, 10749,
+  878, 10770, 53, 10752, 37,
+]);
+
+function validMovieIds(value: unknown): number[] | null {
+  if (!Array.isArray(value) || value.length > 2000) return null;
+  const ids = value.filter(
+    (id): id is number =>
+      Number.isSafeInteger(id) && id > 0 && id <= 100_000_000,
+  );
+  return ids.length === value.length ? ids : null;
+}
 
 export async function getRandomMovie(
-  genreId?: number,
-  excludeIds: number[] = [],
+  rawGenreId?: number,
+  rawExcludeIds: number[] = [],
 ) {
+  const genreId =
+    rawGenreId === undefined || VALID_GENRE_IDS.has(rawGenreId)
+      ? rawGenreId
+      : undefined;
+  const excludeIds = validMovieIds(rawExcludeIds);
+  if (!excludeIds) return null;
   const botDecision = await assessBotRisk("pick", { setDeviceCookie: true });
   if (botDecision.mode !== "allow") {
     return {
@@ -180,8 +200,17 @@ export async function getRandomMovie(
  */
 export async function getSimilarMovies(
   movieId: number,
-  excludeIds: number[] = [],
+  rawExcludeIds: number[] = [],
 ) {
+  const excludeIds = validMovieIds(rawExcludeIds);
+  if (
+    !excludeIds ||
+    !Number.isSafeInteger(movieId) ||
+    movieId <= 0 ||
+    movieId > 100_000_000
+  ) {
+    return [];
+  }
   const botDecision = await assessBotRisk("similar", { record: false });
   if (botDecision.mode !== "allow") return [];
   try {

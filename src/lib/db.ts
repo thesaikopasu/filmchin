@@ -121,6 +121,13 @@ export async function getDb(): Promise<Client> {
            used_at INTEGER
          )`,
         "CREATE INDEX IF NOT EXISTS bot_challenges_expires ON bot_challenges (expires_at)",
+        `CREATE TABLE IF NOT EXISTS api_rate_limits (
+           bucket_key TEXT PRIMARY KEY,
+           window_start INTEGER NOT NULL,
+           request_count INTEGER NOT NULL,
+           expires_at INTEGER NOT NULL
+         )`,
+        "CREATE INDEX IF NOT EXISTS api_rate_limits_expires ON api_rate_limits (expires_at)",
       ],
       "write",
     );

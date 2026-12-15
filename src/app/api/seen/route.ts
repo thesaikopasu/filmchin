@@ -5,6 +5,10 @@ import {
   botChallengePayload,
 } from "@/lib/bot-protection";
 import { databaseConfigured, getDb } from "@/lib/db";
+import {
+  checkRateLimit,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
 
 interface SeenInput {
   id: number;
@@ -15,23 +19,41 @@ interface SeenInput {
 }
 
 function parseItem(value: unknown): SeenInput | null {
-  if (!value || typeof value !== "object") return null;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const item = value as Record<string, unknown>;
   const id = Number(item.id);
-  if (!Number.isInteger(id) || id <= 0) return null;
-  const title = typeof item.title === "string" ? item.title.slice(0, 300) : "";
-  if (!title) return null;
-  return {
-    id,
-    title,
-    posterPath:
-      typeof item.posterPath === "string" ? item.posterPath.slice(0, 300) : null,
-    year: typeof item.year === "string" ? item.year.slice(0, 10) : "",
-    addedAt:
-      typeof item.addedAt === "number" && item.addedAt > 0
-        ? Math.floor(item.addedAt)
-        : Date.now(),
-  };
+  if (!Number.isSafeInteger(id) || id <= 0 || id > 100_000_000) return null;
+
+  const title = typeof item.title === "string" ? item.title.trim() : "";
+  if (!title || title.length > 300) return null;
+
+  const posterPath =
+    item.posterPath === null || item.posterPath === undefined
+      ? null
+      : typeof item.posterPath === "string"
+        ? item.posterPath.trim()
+        : undefined;
+  if (
+    posterPath === undefined ||
+    (posterPath !== null &&
+      (posterPath.length > 300 ||
+        !/^\/[A-Za-z0-9_./-]+$/.test(posterPath) ||
+        posterPath.includes("..")))
+  ) {
+    return null;
+  }
+
+  const year = typeof item.year === "string" ? item.year.trim() : "";
+  if (year && !/^(18|19|20|21)\d{2}$/.test(year)) return null;
+
+  const now = Date.now();
+  const addedAt =
+    typeof item.addedAt === "number" && Number.isFinite(item.addedAt)
+      ? Math.floor(item.addedAt)
+      : now;
+  if (addedAt < 946_684_800_000 || addedAt > now + 86_400_000) return null;
+
+  return { id, title, posterPath, year, addedAt };
 }
 
 async function listSeen(userId: number) {
@@ -50,7 +72,9 @@ async function listSeen(userId: number) {
   }));
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const rateLimit = await checkRateLimit(request, "seen_read", 120);
+  if (!rateLimit.allowed) return rateLimitExceededResponse(rateLimit);
   if (!databaseConfigured()) return NextResponse.json({ items: null });
   const user = await currentUser();
   if (!user) return NextResponse.json({ items: null });
@@ -59,6 +83,8 @@ export async function GET() {
 
 /** Merge films into the account (used for add, text import and first sync). */
 export async function POST(request: Request) {
+  const rateLimit = await checkRateLimit(request, "seen_write");
+  if (!rateLimit.allowed) return rateLimitExceededResponse(rateLimit);
   if (!sameOrigin(request)) {
     return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 });
   }
@@ -70,12 +96,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "اول وارد شو." }, { status: 401 });
   }
   const body = await request.json().catch(() => null);
-  const rawItems: unknown[] = Array.isArray(body?.items)
-    ? body.items.slice(0, 2000)
-    : [];
-  const items = rawItems
+  if (!body || typeof body !== "object" || !Array.isArray(body.items)) {
+    return NextResponse.json({ error: "داده‌ی نامعتبر است." }, { status: 400 });
+  }
+  if (body.items.length > 2000) {
+    return NextResponse.json(
+      { error: "حداکثر ۲۰۰۰ فیلم در هر درخواست قابل ثبت است." },
+      { status: 400 },
+    );
+  }
+  const items: SeenInput[] = (body.items as unknown[])
     .map(parseItem)
     .filter((item): item is SeenInput => item !== null);
+  if (items.length !== body.items.length) {
+    return NextResponse.json({ error: "داده‌ی نامعتبر است." }, { status: 400 });
+  }
   if (items.length > 0) {
     const botDecision = await assessBotRisk("seen_write", {
       setDeviceCookie: true,
@@ -116,6 +151,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const rateLimit = await checkRateLimit(request, "seen_delete");
+  if (!rateLimit.allowed) return rateLimitExceededResponse(rateLimit);
   if (!sameOrigin(request)) {
     return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 });
   }

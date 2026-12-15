@@ -2,9 +2,13 @@ import { NextResponse } from "next/server";
 import { sameOrigin } from "@/lib/auth";
 import {
   issueBotChallenge,
+  parseDeviceSignals,
   type BotAction,
-  type DeviceSignals,
 } from "@/lib/bot-protection";
+import {
+  checkRateLimit,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
 
 const ACTIONS = new Set<BotAction>([
   "auth_request_code",
@@ -17,6 +21,8 @@ const ACTIONS = new Set<BotAction>([
 ]);
 
 export async function POST(request: Request) {
+  const rateLimit = await checkRateLimit(request, "bot_challenge");
+  if (!rateLimit.allowed) return rateLimitExceededResponse(rateLimit);
   if (!sameOrigin(request)) {
     return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 });
   }
@@ -27,7 +33,7 @@ export async function POST(request: Request) {
   }
   const challenge = await issueBotChallenge(
     action,
-    body?.signals as DeviceSignals | undefined,
+    parseDeviceSignals(body?.signals),
   );
   return NextResponse.json(challenge, {
     status: challenge.required && challenge.blocked ? 429 : 200,

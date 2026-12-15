@@ -33,14 +33,16 @@ async function searchMovies(query: string): Promise<SeenCandidate[]> {
 
 /** Search movies by name for the seen-films picker. */
 export async function searchSeenCandidates(
-  query: string,
+  rawQuery: string,
 ): Promise<{
   results: SeenCandidate[];
   error: boolean;
   challengeRequired?: boolean;
   challengeMode?: "invisible" | "checkbox" | "block";
 }> {
-  if (!query.trim()) return { results: [], error: false };
+  const query =
+    typeof rawQuery === "string" ? rawQuery.trim().replace(/\s+/g, " ") : "";
+  if (!query || query.length > 100) return { results: [], error: false };
   const botDecision = await assessBotRisk("seen_search", {
     setDeviceCookie: true,
   });
@@ -53,7 +55,7 @@ export async function searchSeenCandidates(
     };
   }
   try {
-    return { results: await searchMovies(query.trim()), error: false };
+    return { results: await searchMovies(query), error: false };
   } catch {
     // Most likely a missing/invalid TMDB API key.
     return { results: [], error: true };
@@ -64,13 +66,23 @@ export async function searchSeenCandidates(
  * Match a pasted plain-text list (one title per line, already cleaned
  * client-side) against TMDB and return the best/first movie match per line.
  */
-export async function matchSeenTitles(titles: string[]): Promise<{
+export async function matchSeenTitles(rawTitles: string[]): Promise<{
   matched: SeenCandidate[];
   notFound: string[];
   error: boolean;
   challengeRequired?: boolean;
   challengeMode?: "invisible" | "checkbox" | "block";
 }> {
+  if (!Array.isArray(rawTitles) || rawTitles.length > 100) {
+    return { matched: [], notFound: [], error: true };
+  }
+  const titles = rawTitles
+    .filter((title): title is string => typeof title === "string")
+    .map((title) => title.trim().replace(/\s+/g, " "))
+    .filter((title) => title.length > 0 && title.length <= 200);
+  if (titles.length !== rawTitles.length) {
+    return { matched: [], notFound: [], error: true };
+  }
   const botDecision = await assessBotRisk("seen_import", {
     setDeviceCookie: true,
     weight: titles.length > 50 ? 20 : titles.length > 20 ? 10 : 0,
@@ -87,7 +99,7 @@ export async function matchSeenTitles(titles: string[]): Promise<{
   const matched: SeenCandidate[] = [];
   const notFound: string[] = [];
 
-  for (const title of titles.slice(0, 100)) {
+  for (const title of titles) {
     try {
       // A trailing "(2003)" is a year hint: search the bare title, then
       // prefer the result from that year so remakes don't win by default.

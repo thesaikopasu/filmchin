@@ -47,6 +47,28 @@ export interface DeviceSignals {
   timezone?: string;
 }
 
+export function parseDeviceSignals(value: unknown): DeviceSignals | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const signals = value as Record<string, unknown>;
+  const numberInRange = (input: unknown, max: number) =>
+    typeof input === "number" && Number.isFinite(input)
+      ? Math.min(max, Math.max(0, Math.floor(input)))
+      : undefined;
+  const shortString = (input: unknown) =>
+    typeof input === "string" ? input.slice(0, 80) : undefined;
+  return {
+    webdriver:
+      typeof signals.webdriver === "boolean" ? signals.webdriver : undefined,
+    languages: numberInRange(signals.languages, 50),
+    screenWidth: numberInRange(signals.screenWidth, 20_000),
+    screenHeight: numberInRange(signals.screenHeight, 20_000),
+    touchPoints: numberInRange(signals.touchPoints, 100),
+    hardwareConcurrency: numberInRange(signals.hardwareConcurrency, 256),
+    platform: shortString(signals.platform),
+    timezone: shortString(signals.timezone),
+  };
+}
+
 const DEVICE_COOKIE = "filmchin-device";
 const TRUST_COOKIE = "filmchin-bot-trust";
 const CHALLENGE_TTL_MS = 3 * 60 * 1000;

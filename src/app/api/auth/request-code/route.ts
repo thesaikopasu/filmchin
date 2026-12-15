@@ -14,8 +14,14 @@ import {
 } from "@/lib/bot-protection";
 import { databaseConfigured, getDb } from "@/lib/db";
 import { emailConfigured, sendLoginCode } from "@/lib/email";
+import {
+  checkRateLimit,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const rateLimit = await checkRateLimit(request, "auth_request_code");
+  if (!rateLimit.allowed) return rateLimitExceededResponse(rateLimit);
   if (!sameOrigin(request)) {
     return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 });
   }
