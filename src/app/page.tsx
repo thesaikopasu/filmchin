@@ -53,6 +53,11 @@ export default async function Home() {
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/30" />
+          <span
+            aria-hidden="true"
+            className="poster-glow"
+            style={{ inset: "-6rem 18%" }}
+          />
           <div className="relative flex flex-col items-center gap-4 px-6 py-14 text-center sm:py-20">
             <h1 className="text-3xl font-bold leading-relaxed sm:text-4xl">
               امشب چی ببینیم؟

@@ -1,3 +1,4 @@
+import AmbientBackground from "@/components/blocks/AmbientBackground";
 import Footer from "@/components/blocks/Footer";
 import MotionProvider from "@/components/motion-provider";
 import Header from "@/components/blocks/Header";
@@ -36,7 +37,8 @@ export default function RootLayout({
         )}
       >
         <MotionProvider>
-          <div className="flex min-h-screen w-full flex-col pt-16">
+          <AmbientBackground />
+          <div className="relative z-10 flex min-h-screen w-full flex-col pt-16">
             <Header />
             {children}
             <Footer />

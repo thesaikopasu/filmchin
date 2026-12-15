@@ -266,8 +266,9 @@ function SurprisePageInner() {
             {result.movie.poster_path && (
               <Link
                 href={`/movies/${result.movie.id}`}
-                className="mx-auto shrink-0 sm:mx-0"
+                className="relative mx-auto shrink-0 sm:mx-0"
               >
+                <span aria-hidden="true" className="poster-glow" />
                 <div className="relative aspect-[2/3] w-40 overflow-hidden rounded-2xl bg-muted shadow-2xl ring-1 ring-white/15 transition-transform hover:scale-[1.02] sm:w-52">
                   <Image
                     src={getPosterURL(result.movie.poster_path, "large")}
