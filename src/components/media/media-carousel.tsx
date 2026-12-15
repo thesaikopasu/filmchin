@@ -49,7 +49,7 @@ export function MediaCarousel({
               href={viewAllHref}
               className="text-sm text-muted-foreground transition-colors hover:text-primary"
             >
-              View All
+              همه
             </Link>
           )}
           <button

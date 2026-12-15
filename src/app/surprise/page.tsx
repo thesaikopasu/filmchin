@@ -19,7 +19,8 @@ import { motion } from "framer-motion";
 import { ChevronDown, Dice5, Eye, Loader2, Shuffle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { Suspense, useCallback, useEffect, useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
 import { getGenres, getRandomMovie } from "./actions";
 
 // Special «فیلم هندی» dropdown option; sentinel id mirrored in
@@ -32,9 +33,12 @@ interface MovieResult {
   tastePool: string | null;
 }
 
-export default function SurprisePage() {
+function SurprisePageInner() {
   const [genres, setGenres] = useState<Genre[]>([]);
-  const [mode, setMode] = useState<"random" | "genre">("random");
+  const searchParams = useSearchParams();
+  const [mode, setMode] = useState<"random" | "genre">(
+    searchParams.get("mode") === "genre" ? "genre" : "random",
+  );
   const [selectedGenre, setSelectedGenre] = useState<number | undefined>();
   const [result, setResult] = useState<MovieResult | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -425,5 +429,13 @@ export default function SurprisePage() {
         </div>
       )}
     </main>
+  );
+}
+
+export default function SurprisePage() {
+  return (
+    <Suspense>
+      <SurprisePageInner />
+    </Suspense>
   );
 }
