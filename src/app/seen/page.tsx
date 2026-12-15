@@ -159,8 +159,8 @@ export default function SeenPage() {
                       {movie.originalTitle &&
                         movie.originalTitle !== movie.title && (
                           <span
-                            dir="auto"
-                            className="block text-xs text-muted-foreground"
+                            dir="ltr"
+                            className="block text-right text-xs font-bold text-muted-foreground"
                           >
                             {movie.originalTitle}
                           </span>

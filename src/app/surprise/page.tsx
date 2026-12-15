@@ -265,18 +265,23 @@ export default function SurprisePage() {
                 )}
               </div>
 
-              <Link href={`/movies/${result.movie.id}`}>
-                <h2 className="font-display text-3xl font-bold leading-relaxed text-white transition-colors hover:text-primary sm:text-4xl">
-                  {result.movie.title}
-                </h2>
-              </Link>
+              <div>
+                <Link href={`/movies/${result.movie.id}`}>
+                  <h2 className="font-display text-3xl font-bold leading-relaxed text-white transition-colors hover:text-primary sm:text-4xl">
+                    {result.movie.title}
+                  </h2>
+                </Link>
 
-              {result.movie.original_title &&
-                result.movie.original_title !== result.movie.title && (
-                  <p dir="auto" className="text-sm tracking-wide text-white/45">
-                    {result.movie.original_title}
-                  </p>
-                )}
+                {result.movie.original_title &&
+                  result.movie.original_title !== result.movie.title && (
+                    <p
+                      dir="ltr"
+                      className="mt-1 text-right text-base font-bold tracking-wide text-white/70"
+                    >
+                      {result.movie.original_title}
+                    </p>
+                  )}
+              </div>
 
               {result.movie.tagline && (
                 <p className="text-base italic text-white/60">
