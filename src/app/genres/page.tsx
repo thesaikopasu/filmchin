@@ -90,6 +90,8 @@ export default async function GenresPage() {
                 >
                   {genre.name}
                 </h2>
+                {/* TMDB caps total_results at 20001 (1001 pages), so large
+                    genres all report the cap rather than a real count. */}
                 {data?.count && (
                   <p
                     className={cn(
@@ -97,7 +99,9 @@ export default async function GenresPage() {
                       isFeatured ? "text-sm" : "text-xs",
                     )}
                   >
-                    {data.count.toLocaleString()} titles
+                    {data.count >= 20001
+                      ? "بیش از ۲۰ هزار فیلم"
+                      : `${data.count.toLocaleString("fa-IR")} فیلم`}
                   </p>
                 )}
                 <div className="mt-2 flex items-center gap-1 text-sm font-medium text-white/80 opacity-0 transition-all duration-300 translate-y-2 group-hover:translate-y-0 group-hover:opacity-100">

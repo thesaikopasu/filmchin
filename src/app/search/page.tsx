@@ -1,7 +1,10 @@
 import { MediaCard } from "@/components/media/media-card";
+import { getProfileURL } from "@/lib/movies";
 import { Movie } from "@/types/movies";
 import { TVShow } from "@/types/tv";
-import { Search } from "lucide-react";
+import { Search, User } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import { getSearchResults } from "./actions";
 
 interface Props {
@@ -52,16 +55,16 @@ export default async function SearchPage({ searchParams }: Props) {
     <main className="flex flex-1 flex-col gap-8 px-4 py-8 sm:px-8">
       <div>
         <h1 className="font-display text-3xl font-bold text-primary">
-          Search Results
+          نتایج جستجو
         </h1>
         <p className="text-muted-foreground">
-          {data.totalResults.toLocaleString()} results for &quot;{query}&quot;
+          {data.totalResults.toLocaleString("fa-IR")} نتیجه برای «{query}»
         </p>
       </div>
 
       {movies.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-xl font-bold">Movies</h2>
+          <h2 className="text-xl font-bold">فیلم‌ها</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {movies.map((movie, i) => (
               <MediaCard
@@ -81,7 +84,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
       {tvShows.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-xl font-bold">TV Shows</h2>
+          <h2 className="text-xl font-bold">سریال‌ها</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {tvShows.map((show, i) => (
               <MediaCard
@@ -99,11 +102,61 @@ export default async function SearchPage({ searchParams }: Props) {
         </section>
       )}
 
-      {data.totalResults === 0 && (
+      {data.actors.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold">بازیگران</h2>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {data.actors.map((actor) => {
+              const knownFor = (actor.known_for ?? [])
+                .map((item) => item.title || item.name)
+                .filter(Boolean)
+                .slice(0, 2)
+                .join("، ");
+              return (
+                <Link
+                  key={actor.id}
+                  href={`/actors/${actor.id}`}
+                  className="group block"
+                >
+                  <div className="relative aspect-[2/3] overflow-hidden rounded-2xl bg-muted ring-1 ring-white/[0.06] transition-shadow duration-300 group-hover:shadow-xl group-hover:shadow-black/50 group-hover:ring-primary/35">
+                    {actor.profile_path ? (
+                      <Image
+                        src={getProfileURL(actor.profile_path, "small")}
+                        alt={actor.name}
+                        fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+                        loading="lazy"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-muted">
+                        <User className="h-10 w-10 text-muted-foreground/40" />
+                        <span className="text-sm text-muted-foreground">
+                          بدون عکس
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-2">
+                    <p className="truncate text-sm font-medium">{actor.name}</p>
+                    {knownFor && (
+                      <p className="truncate text-xs text-muted-foreground">
+                        {knownFor}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {data.totalResults === 0 && data.actors.length === 0 && (
         <div className="flex flex-col items-center gap-4 py-16">
           <Search className="h-12 w-12 text-muted-foreground" />
           <p className="text-lg text-muted-foreground">
-            No results found for &quot;{query}&quot;
+            برای «{query}» نتیجه‌ای پیدا نشد
           </p>
         </div>
       )}

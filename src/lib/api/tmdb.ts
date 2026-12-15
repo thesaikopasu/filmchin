@@ -1,4 +1,4 @@
-import { Actor, ActorMovieCredits } from "@/types/actors";
+import { Actor, ActorMovieCredits, PersonSearchResult } from "@/types/actors";
 import { Genre } from "@/types/common";
 import { Credits } from "@/types/credits";
 import { Movie, MovieDetails, MovieVideos } from "@/types/movies";
@@ -207,6 +207,17 @@ export async function searchMulti(
   page: number = 1,
 ): Promise<TMDBPaginatedResponse<Movie | TVShow>> {
   return tmdbFetch("/search/multi", {
+    query,
+    page: String(page),
+    include_adult: "false",
+  });
+}
+
+export async function searchPerson(
+  query: string,
+  page: number = 1,
+): Promise<TMDBPaginatedResponse<PersonSearchResult>> {
+  return tmdbFetch("/search/person", {
     query,
     page: String(page),
     include_adult: "false",

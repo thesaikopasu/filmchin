@@ -1,6 +1,6 @@
 "use server";
 
-import { fetchMovieGenres, searchMulti } from "@/lib/api/tmdb";
+import { fetchMovieGenres, searchMulti, searchPerson } from "@/lib/api/tmdb";
 import { redirect } from "next/navigation";
 
 export async function search(formData: FormData) {
@@ -11,13 +11,28 @@ export async function search(formData: FormData) {
 }
 
 export async function getSearchResults(query: string, page: number = 1) {
-  const [results, genresData] = await Promise.all([
+  const [results, genresData, people] = await Promise.all([
     searchMulti(query, page),
     fetchMovieGenres(),
+    // Actors get their own section below movies/TV. A dedicated person
+    // search keeps it populated even when titles dominate multi-search;
+    // if it fails, the rest of the results still render.
+    searchPerson(query).catch(() => null),
   ]);
+
+  const seen = new Set<number>();
+  const actors = (people?.results ?? [])
+    .filter((person) => person.known_for_department === "Acting")
+    .filter((person) => {
+      if (seen.has(person.id)) return false;
+      seen.add(person.id);
+      return true;
+    })
+    .slice(0, 10);
 
   return {
     results: results.results,
+    actors,
     totalPages: results.total_pages,
     totalResults: results.total_results,
     genres: genresData.genres,

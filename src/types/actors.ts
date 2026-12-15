@@ -16,6 +16,21 @@ export interface Actor {
   imdb_id: string | null;
 }
 
+export interface PersonSearchResult {
+  id: number;
+  name: string;
+  original_name?: string;
+  profile_path: string | null;
+  known_for_department: string;
+  popularity: number;
+  known_for?: {
+    id: number;
+    media_type: string;
+    title?: string;
+    name?: string;
+  }[];
+}
+
 export interface ActorMovieCredit extends Movie {
   character: string;
   credit_id: string;
