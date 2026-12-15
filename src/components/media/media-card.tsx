@@ -39,13 +39,14 @@ export function MediaCard({
       className={cn("group relative", className)}
     >
       <Link href={href} className="block">
-        <div className="relative aspect-[2/3] overflow-hidden rounded-lg">
+        <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-muted">
           {posterPath ? (
             <Image
               src={getPosterURL(posterPath, "large")}
               alt={title}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+              loading="lazy"
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (

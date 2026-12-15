@@ -15,6 +15,11 @@ import { NextRequest, NextResponse } from "next/server";
  * responses stay light on weak networks.
  */
 
+// Edge runtime: no Node cold start, runs close to the user, and streams the
+// upstream body straight through. Cache headers below let the CDN absorb
+// repeats so most requests never invoke this at all.
+export const runtime = "edge";
+
 const ALLOWED_SIZES = new Set([
   "w92",
   "w154",
@@ -45,8 +50,6 @@ export async function GET(
   try {
     upstream = await fetch(`https://image.tmdb.org/t/p/${size}/${file}`, {
       headers: { Accept: "image/*" },
-      // Let Next/Vercel cache the upstream fetch as well.
-      next: { revalidate: 31536000 },
     });
   } catch {
     return NextResponse.json(
@@ -69,6 +72,7 @@ export async function GET(
   const headers = new Headers({
     "Content-Type": contentType,
     "Cache-Control": CACHE_CONTROL,
+    "CDN-Cache-Control": CACHE_CONTROL,
   });
   const contentLength = upstream.headers.get("content-length");
   if (contentLength) headers.set("Content-Length", contentLength);

@@ -54,6 +54,16 @@ export default function SurprisePage() {
         mode === "genre" ? selectedGenre : undefined,
         excludeIds,
       );
+      // Start fetching poster/backdrop immediately so they are already
+      // downloading while React renders the card.
+      if (data?.movie.poster_path) {
+        const img = new window.Image();
+        img.src = getPosterURL(data.movie.poster_path, "large");
+      }
+      if (data?.movie.backdrop_path) {
+        const img = new window.Image();
+        img.src = getBackdropURL(data.movie.backdrop_path, "large");
+      }
       setResult(data);
       setHasLoaded(true);
     });
@@ -189,7 +199,7 @@ export default function SurprisePage() {
       {result && (
         <section
           className={cn(
-            "relative mt-6 overflow-hidden rounded-3xl border border-white/10 transition-opacity duration-500",
+            "relative mt-6 overflow-hidden rounded-3xl border border-white/10 bg-muted/40 transition-opacity duration-500",
             isPending ? "opacity-40" : "opacity-100",
           )}
         >
@@ -200,6 +210,8 @@ export default function SurprisePage() {
                 src={getBackdropURL(result.movie.backdrop_path, "large")}
                 alt=""
                 fill
+                priority
+                fetchPriority="high"
                 className="object-cover"
                 sizes="(max-width: 1152px) 100vw, 1152px"
               />
@@ -215,11 +227,13 @@ export default function SurprisePage() {
                 href={`/movies/${result.movie.id}`}
                 className="mx-auto shrink-0 sm:mx-0"
               >
-                <div className="relative aspect-[2/3] w-40 overflow-hidden rounded-xl shadow-2xl transition-transform hover:scale-[1.02] sm:w-52">
+                <div className="relative aspect-[2/3] w-40 overflow-hidden rounded-xl bg-muted shadow-2xl transition-transform hover:scale-[1.02] sm:w-52">
                   <Image
                     src={getPosterURL(result.movie.poster_path, "large")}
                     alt={result.movie.title}
                     fill
+                    priority
+                    fetchPriority="high"
                     className="object-cover"
                     sizes="208px"
                   />
