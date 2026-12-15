@@ -40,6 +40,7 @@
   --animate-accordion-up: accordion-up 0.2s ease-out;
   --animate-fade-in: fade-in 0.3s ease-out;
   --animate-slide-up: slide-up 0.3s ease-out;
+  --animate-page-in: page-in 0.25s ease-out both;
 
   @keyframes accordion-down {
     from {
@@ -78,6 +79,17 @@
       transform: translateY(0);
     }
   }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 @layer base {
@@ -98,4 +110,23 @@
 /* Glass-morphism utility */
 .glass {
   @apply backdrop-blur-xl bg-white/5 border border-white/10;
+}
+
+/* Respect users who prefer reduced motion: kill CSS animation/transition
+   (framer-motion is handled by MotionConfig reducedMotion="user").
+   The loading spinner keeps turning, just slower. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-spin {
+    animation-duration: 2s !important;
+    animation-iteration-count: infinite !important;
+  }
 }

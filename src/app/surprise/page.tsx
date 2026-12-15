@@ -15,6 +15,7 @@ import { getBackdropURL, getPosterURL, humanizeDuration } from "@/lib/movies";
 import { cn } from "@/lib/utils";
 import { Genre } from "@/types/common";
 import { MovieDetails } from "@/types/movies";
+import { motion } from "framer-motion";
 import { ChevronDown, Dice5, Eye, Loader2, Shuffle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -38,6 +39,9 @@ export default function SurprisePage() {
   const [result, setResult] = useState<MovieResult | null>(null);
   const [isPending, startTransition] = useTransition();
   const [hasLoaded, setHasLoaded] = useState(false);
+  // Poster/backdrop fade in once loaded instead of popping in.
+  const [loadedPoster, setLoadedPoster] = useState<string | null>(null);
+  const [loadedBackdrop, setLoadedBackdrop] = useState<string | null>(null);
   const { items: seenItems, add: addSeen } = useSeen();
   const seenIdsKey = seenItems.map((i) => i.id).join(",");
 
@@ -127,13 +131,25 @@ export default function SurprisePage() {
                 }
               }}
               className={cn(
-                "min-h-11 rounded-full px-6 py-2 text-sm font-semibold transition-colors",
+                "relative min-h-11 rounded-full px-6 py-2 text-sm font-semibold transition-colors duration-300",
                 mode === option.value
-                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/25"
+                  ? "text-primary-foreground"
                   : "text-muted-foreground hover:bg-white/10 hover:text-foreground",
               )}
             >
-              {option.label}
+              {mode === option.value && (
+                <motion.span
+                  layoutId="surprise-mode-pill"
+                  className="absolute inset-0 rounded-full bg-primary shadow-md shadow-primary/25"
+                  transition={{
+                    type: "spring",
+                    stiffness: 480,
+                    damping: 42,
+                    mass: 0.9,
+                  }}
+                />
+              )}
+              <span className="relative z-10">{option.label}</span>
             </button>
           ))}
         </div>
@@ -146,7 +162,7 @@ export default function SurprisePage() {
                 type="button"
                 disabled={genres.length === 0}
                 aria-label="انتخاب ژانر"
-                className="glass flex h-12 w-full items-center justify-between gap-2 rounded-xl px-4 text-base font-medium transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:max-w-sm"
+                className="glass flex h-12 w-full animate-fade-in items-center justify-between gap-2 rounded-xl px-4 text-base font-medium transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:max-w-sm"
               >
                 <span className={selectedGenre === undefined ? "text-muted-foreground" : undefined}>
                   {selectedGenre === INDIAN_FILM_ID
@@ -210,11 +226,12 @@ export default function SurprisePage() {
       )}
 
       {result && (
-        <section
-          className={cn(
-            "relative mt-6 overflow-hidden rounded-3xl border border-white/10 bg-muted/40 shadow-2xl shadow-black/50 ring-1 ring-white/[0.04] transition-opacity duration-500",
-            isPending ? "opacity-40" : "opacity-100",
-          )}
+        <motion.section
+          key={result.movie.id}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: isPending ? 0.4 : 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mt-6 overflow-hidden rounded-3xl border border-white/10 bg-muted/40 shadow-2xl shadow-black/50 ring-1 ring-white/[0.04]"
         >
           {/* Backdrop */}
           {result.movie.backdrop_path && (
@@ -225,7 +242,14 @@ export default function SurprisePage() {
                 fill
                 priority
                 fetchPriority="high"
-                className="object-cover"
+                onLoad={() => setLoadedBackdrop(result.movie.backdrop_path)}
+                onError={() => setLoadedBackdrop(result.movie.backdrop_path)}
+                className={cn(
+                  "object-cover transition-opacity duration-700",
+                  loadedBackdrop === result.movie.backdrop_path
+                    ? "opacity-100"
+                    : "opacity-0",
+                )}
                 sizes="(max-width: 1152px) 100vw, 1152px"
               />
               <div className="absolute inset-0 bg-background/70" />
@@ -247,7 +271,14 @@ export default function SurprisePage() {
                     fill
                     priority
                     fetchPriority="high"
-                    className="object-cover"
+                    onLoad={() => setLoadedPoster(result.movie.poster_path)}
+                    onError={() => setLoadedPoster(result.movie.poster_path)}
+                    className={cn(
+                      "object-cover transition-opacity duration-500",
+                      loadedPoster === result.movie.poster_path
+                        ? "opacity-100"
+                        : "opacity-0",
+                    )}
                     sizes="208px"
                   />
                 </div>
@@ -345,14 +376,14 @@ export default function SurprisePage() {
                         : "",
                     })
                   }
-                  className="flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-primary/40 hover:bg-white/10"
+                  className="flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:border-primary/40 hover:bg-white/10 active:scale-95"
                 >
                   <Eye className="h-4 w-4" />
                   دیدمش
                 </button>
                 <Link
                   href={`/movies/${result.movie.id}`}
-                  className="flex min-h-11 items-center rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-purple-400/40 hover:bg-purple-500/10"
+                  className="flex min-h-11 items-center rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:border-purple-400/40 hover:bg-purple-500/10 active:scale-95"
                 >
                   جزئیات فیلم
                 </Link>
@@ -363,7 +394,7 @@ export default function SurprisePage() {
               </div>
             </div>
           </div>
-        </section>
+        </motion.section>
       )}
 
       {/* Genre mode, nothing picked yet */}

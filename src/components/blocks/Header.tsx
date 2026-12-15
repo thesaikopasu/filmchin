@@ -26,9 +26,10 @@ import {
   Tv,
   X,
 } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
 const navLinks = [
   { href: "/", label: "خانه", subtitle: "پیشنهادی و پرطرفدار", icon: Home, color: "bg-primary/15 text-primary" },
@@ -48,6 +49,27 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const reduceMotion = useReducedMotion();
+  // Optimistic active tab: set on tap so the coloured pill slides to the
+  // new tab immediately instead of teleporting after navigation.
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
+  const [sheetSelected, setSheetSelected] = useState<string | null>(null);
+  const sheetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activePath = pendingPath ?? pathname;
+
+  // Once navigation lands, the real pathname takes over again.
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
+    setPendingPath(null);
+  }
+
+  useEffect(
+    () => () => {
+      if (sheetTimer.current) clearTimeout(sheetTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -78,6 +100,7 @@ export default function Header() {
       <nav className="mx-auto flex h-16 max-w-screen-2xl items-center justify-between px-4 sm:px-8">
         <Link
           href="/"
+          onClick={() => setPendingPath("/")}
           className="flex items-center gap-2 text-xl font-bold font-display text-foreground"
         >
           <Clapperboard className="h-5 w-5 text-primary" />
@@ -87,20 +110,36 @@ export default function Header() {
 
         {/* Desktop nav */}
         <div className="hidden items-center gap-1 lg:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                "relative rounded-full px-3 py-2 text-sm font-medium transition-colors hover:bg-white/[0.05] hover:text-foreground",
-                pathname === link.href
-                  ? "bg-primary/12 text-primary"
-                  : "text-muted-foreground",
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const isActive = activePath === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setPendingPath(link.href)}
+                className={cn(
+                  "relative rounded-full px-3 py-2 text-sm font-medium transition-colors duration-300 hover:text-foreground",
+                  isActive
+                    ? "text-primary"
+                    : "text-muted-foreground hover:bg-white/[0.05]",
+                )}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="desktop-nav-pill"
+                    className="absolute inset-0 rounded-full bg-primary/12 ring-1 ring-primary/25"
+                    transition={{
+                      type: "spring",
+                      stiffness: 480,
+                      damping: 42,
+                      mass: 0.9,
+                    }}
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
+              </Link>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-2">
@@ -141,7 +180,13 @@ export default function Header() {
           </div>
 
           {/* Mobile menu */}
-          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+          <Sheet
+            open={sheetOpen}
+            onOpenChange={(open) => {
+              setSheetOpen(open);
+              if (open) setSheetSelected(null);
+            }}
+          >
             <SheetTrigger asChild className="lg:hidden">
               <Button variant="ghost" size="icon">
                 <Menu className="h-5 w-5" />
@@ -196,7 +241,7 @@ export default function Header() {
                 <nav className="flex-1 space-y-1 px-3">
                   {navLinks.map((link) => {
                     const Icon = link.icon;
-                    const isActive = pathname === link.href;
+                    const isActive = (sheetSelected ?? pathname) === link.href;
                     const isWatchlist = link.href === "/watchlist";
                     const subtitle =
                       isWatchlist && watchlistItems.length > 0
@@ -207,18 +252,44 @@ export default function Header() {
                       <Link
                         key={link.href}
                         href={link.href}
-                        onClick={() => setSheetOpen(false)}
+                        onClick={(e) => {
+                          if (link.href === pathname || reduceMotion) {
+                            setSheetOpen(false);
+                            return;
+                          }
+                          // Let the coloured pill slide to the tapped tab
+                          // first, then navigate and close the sheet.
+                          e.preventDefault();
+                          setSheetSelected(link.href);
+                          setPendingPath(link.href);
+                          if (sheetTimer.current)
+                            clearTimeout(sheetTimer.current);
+                          sheetTimer.current = setTimeout(() => {
+                            router.push(link.href);
+                            setSheetOpen(false);
+                          }, 340);
+                        }}
                         className={cn(
-                          "flex items-center gap-3.5 rounded-2xl px-3 py-3 transition-all duration-200",
-                          isActive
-                            ? "bg-primary/12 ring-1 ring-primary/25"
-                            : "hover:bg-white/[0.03]",
+                          "relative flex items-center gap-3.5 rounded-2xl px-3 py-3 transition-colors duration-300",
+                          !isActive && "hover:bg-white/[0.03]",
                         )}
                       >
+                        {isActive && (
+                          <motion.span
+                            layoutId="mobile-nav-pill"
+                            className="absolute inset-0 rounded-2xl bg-primary/12 ring-1 ring-primary/25"
+                            transition={{
+                              type: "spring",
+                              stiffness: 480,
+                              damping: 42,
+                              mass: 0.9,
+                            }}
+                          />
+                        )}
                         {/* Icon */}
                         <div
                           className={cn(
-                            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors",
+                            "relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-300",
                             isActive ? "bg-primary text-primary-foreground" : link.color,
                           )}
                         >
@@ -226,7 +297,7 @@ export default function Header() {
                         </div>
 
                         {/* Label + subtitle */}
-                        <div className="flex-1 min-w-0">
+                        <div className="relative z-10 min-w-0 flex-1">
                           <p
                             className={cn(
                               "text-[15px] font-semibold leading-tight",
@@ -246,13 +317,13 @@ export default function Header() {
 
                         {/* Badge or chevron */}
                         {isWatchlist && watchlistItems.length > 0 ? (
-                          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+                          <span className="relative z-10 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
                             {watchlistItems.length}
                           </span>
                         ) : (
                           <ChevronLeft
                             className={cn(
-                              "h-4 w-4 shrink-0",
+                              "relative z-10 h-4 w-4 shrink-0 transition-colors duration-300",
                               isActive
                                 ? "text-primary"
                                 : "text-muted-foreground/20",

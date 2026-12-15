@@ -1,4 +1,5 @@
 import Footer from "@/components/blocks/Footer";
+import MotionProvider from "@/components/motion-provider";
 import Header from "@/components/blocks/Header";
 import { cn } from "@/lib/utils";
 import { Metadata } from "next";
@@ -34,11 +35,13 @@ export default function RootLayout({
           vazirmatn.variable,
         )}
       >
-        <div className="flex min-h-screen w-full flex-col pt-16">
-          <Header />
-          {children}
-          <Footer />
-        </div>
+        <MotionProvider>
+          <div className="flex min-h-screen w-full flex-col pt-16">
+            <Header />
+            {children}
+            <Footer />
+          </div>
+        </MotionProvider>
       </body>
     </html>
   );
