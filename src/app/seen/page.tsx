@@ -76,11 +76,11 @@ export default function SeenPage() {
   return (
     <main dir="rtl" className="mx-auto w-full max-w-4xl flex-1 space-y-10 px-4 pt-8 sm:px-8">
       <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber/20">
-          <Eye className="h-6 w-6 text-amber" />
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 ring-1 ring-primary/25">
+          <Eye className="h-6 w-6 text-primary" />
         </div>
         <div>
-          <h1 className="font-display text-3xl font-bold text-primary">
+          <h1 className="font-display text-3xl font-bold text-foreground">
             فیلم‌هایی که دیدم
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -100,12 +100,12 @@ export default function SeenPage() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
             placeholder="اسم فیلم رو بنویس…"
-            className="h-11 flex-1 rounded-xl border border-border bg-background/50 px-4 text-sm outline-none focus:border-primary/50"
+            className="h-12 min-w-0 flex-1 rounded-xl border border-border bg-white/[0.04] px-4 text-base outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-ring/40"
           />
           <button
             onClick={handleSearch}
             disabled={isSearching}
-            className="flex items-center gap-2 rounded-xl bg-amber px-5 font-semibold text-amber-foreground transition-all hover:bg-amber/90 active:scale-95 disabled:opacity-50"
+            className="flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-50"
           >
             {isSearching ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -133,10 +133,10 @@ export default function SeenPage() {
                     onClick={() => !alreadySeen && add(movie)}
                     disabled={alreadySeen}
                     className={cn(
-                      "flex w-full items-center gap-3 rounded-xl border border-border p-2 text-start transition-colors",
+                      "flex min-h-16 w-full items-center gap-3 rounded-xl border border-border bg-white/[0.02] p-2.5 text-start transition-colors",
                       alreadySeen
                         ? "opacity-50"
-                        : "hover:border-primary/50 hover:bg-white/[0.03]",
+                        : "hover:border-primary/50 hover:bg-primary/[0.06]",
                     )}
                   >
                     {movie.posterPath ? (
@@ -201,12 +201,12 @@ export default function SeenPage() {
           onChange={(e) => setImportText(e.target.value)}
           rows={8}
           placeholder={"Fight Club\nParasite\n12 Angry Men"}
-          className="w-full rounded-xl border border-border bg-background/50 p-4 text-sm outline-none focus:border-primary/50"
+          className="w-full rounded-xl border border-border bg-white/[0.04] p-4 text-base leading-8 outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-ring/40"
         />
         <button
           onClick={handleImport}
           disabled={isImporting || !importText.trim()}
-          className="flex items-center gap-2 rounded-xl bg-amber px-5 py-3 font-semibold text-amber-foreground transition-all hover:bg-amber/90 active:scale-95 disabled:opacity-50"
+          className="flex min-h-12 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-50"
         >
           {isImporting ? (
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -232,7 +232,7 @@ export default function SeenPage() {
             {[...items].reverse().map((movie) => (
               <li
                 key={movie.id}
-                className="overflow-hidden rounded-xl border border-border"
+                className="overflow-hidden rounded-2xl border border-border bg-white/[0.02] shadow-md shadow-black/30 transition-colors hover:border-primary/35"
               >
                 {movie.posterPath ? (
                   <div className="relative aspect-[2/3]">
@@ -263,7 +263,7 @@ export default function SeenPage() {
                   <button
                     onClick={() => remove(movie.id)}
                     aria-label={`حذف ${movie.title} از دیده‌ها`}
-                    className="shrink-0 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-red-500/10 hover:text-red-400"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-500/10 hover:text-red-400"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

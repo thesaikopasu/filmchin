@@ -39,7 +39,7 @@ export function MediaCard({
       className={cn("group relative", className)}
     >
       <Link href={href} className="block">
-        <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-muted">
+        <div className="relative aspect-[2/3] overflow-hidden rounded-2xl bg-muted ring-1 ring-white/[0.06] transition-shadow duration-300 group-hover:shadow-xl group-hover:shadow-black/50 group-hover:ring-primary/35">
           {posterPath ? (
             <Image
               src={getPosterURL(posterPath, "large")}
@@ -51,7 +51,7 @@ export function MediaCard({
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-muted">
-              <span className="text-sm text-muted-foreground">No Poster</span>
+              <span className="text-sm text-muted-foreground">بدون پوستر</span>
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />

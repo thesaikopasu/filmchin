@@ -95,9 +95,10 @@ export default function AuthForm() {
   }
 
   return (
-    <main dir="rtl" className="mx-auto w-full max-w-md px-4 py-16">
-      <h1 className="text-2xl font-bold">ورود به فیلم‌چین</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
+    <main dir="rtl" className="mx-auto w-full max-w-md px-4 py-10 sm:py-16">
+      <div className="glass rounded-3xl p-6 shadow-2xl shadow-black/40 sm:p-8">
+      <h1 className="font-display text-2xl font-bold">ورود به <span className="text-primary">فیلم‌چین</span></h1>
+      <p className="mt-2 text-sm leading-7 text-muted-foreground">
         بدون رمز عبور وارد می‌شی: ایمیلت رو بده، یه کد شش‌رقمی برات می‌فرستیم.
         اگه اولین بارته، حسابت خودکار ساخته می‌شه و لیست دیده‌هات روی همه‌ی
         دستگاه‌هات یکی می‌مونه.
@@ -125,7 +126,7 @@ export default function AuthForm() {
               {error}
             </p>
           )}
-          <Button type="submit" className="w-full" disabled={busy}>
+          <Button type="submit" className="h-12 w-full shadow-lg shadow-primary/20" disabled={busy}>
             {busy ? "یه لحظه…" : "فرستادن کد ورود"}
           </Button>
         </form>
@@ -149,7 +150,7 @@ export default function AuthForm() {
                 setCode(toEnglishDigits(e.target.value).replace(/\D/g, "").slice(0, 6))
               }
               placeholder="------"
-              className="text-center text-lg tracking-[0.5em]"
+              className="h-14 text-center text-xl tracking-[0.5em]"
             />
             <p className="text-xs text-muted-foreground">
               کد تا ۱۰ دقیقه معتبره و به <span dir="ltr">{email}</span> فرستاده شد.
@@ -165,7 +166,7 @@ export default function AuthForm() {
               {error}
             </p>
           )}
-          <Button type="submit" className="w-full" disabled={busy || code.length !== 6}>
+          <Button type="submit" className="h-12 w-full shadow-lg shadow-primary/20" disabled={busy || code.length !== 6}>
             {busy ? "یه لحظه…" : "ورود"}
           </Button>
           <div className="flex items-center justify-between text-sm">
@@ -195,6 +196,7 @@ export default function AuthForm() {
       <p className="mt-6 text-sm text-muted-foreground">
         بدون حساب هم می‌تونی فیلم بچینی؛ فقط لیست دیده‌هات روی همین مرورگر می‌مونه.
       </p>
+      </div>
     </main>
   );
 }

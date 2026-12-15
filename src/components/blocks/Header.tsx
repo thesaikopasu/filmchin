@@ -31,12 +31,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 
 const navLinks = [
-  { href: "/", label: "خانه", subtitle: "پیشنهادی و پرطرفدار", icon: Home, color: "bg-blue-500/20 text-blue-400" },
+  { href: "/", label: "خانه", subtitle: "پیشنهادی و پرطرفدار", icon: Home, color: "bg-primary/15 text-primary" },
   { href: "/upcoming", label: "به‌زودی", subtitle: "فیلم‌های در راه", icon: Clock, color: "bg-purple-500/20 text-purple-400" },
-  { href: "/tv", label: "سریال‌ها", subtitle: "سریال و قسمت‌ها", icon: Tv, color: "bg-amber/20 text-amber" },
-  { href: "/genres", label: "ژانرها", subtitle: "مرور بر اساس دسته", icon: Layers, color: "bg-green-500/20 text-green-400" },
-  { href: "/watchlist", label: "لیست تماشا", subtitle: "فیلم‌هایی که ذخیره کردی", icon: Bookmark, color: "bg-red-500/20 text-red-400" },
-  { href: "/surprise", label: "فیلم‌چین", subtitle: "پیشنهاد تصادفی و ژانر", icon: Dice5, color: "bg-amber/20 text-amber" },
+  { href: "/tv", label: "سریال‌ها", subtitle: "سریال و قسمت‌ها", icon: Tv, color: "bg-purple-500/15 text-purple-300" },
+  { href: "/genres", label: "ژانرها", subtitle: "مرور بر اساس دسته", icon: Layers, color: "bg-primary/15 text-primary" },
+  { href: "/watchlist", label: "لیست تماشا", subtitle: "فیلم‌هایی که ذخیره کردی", icon: Bookmark, color: "bg-purple-500/15 text-purple-300" },
+  { href: "/surprise", label: "فیلم‌چین", subtitle: "پیشنهاد تصادفی و ژانر", icon: Dice5, color: "bg-primary/15 text-primary" },
   { href: "/seen", label: "دیده‌ها", subtitle: "فیلم‌هایی که دیدم", icon: Eye, color: "bg-purple-500/20 text-purple-400" },
 ];
 
@@ -78,23 +78,23 @@ export default function Header() {
       <nav className="mx-auto flex h-16 max-w-screen-2xl items-center justify-between px-4 sm:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2 text-xl font-bold font-display text-primary"
+          className="flex items-center gap-2 text-xl font-bold font-display text-foreground"
         >
-          <Clapperboard className="h-5 w-5" />
+          <Clapperboard className="h-5 w-5 text-primary" />
           <span className="hidden sm:inline">فیلم‌چین</span>
           <span className="sm:hidden">فیلم‌چین</span>
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden items-center gap-5 lg:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               className={cn(
-                "text-sm font-medium transition-colors hover:text-primary",
+                "relative rounded-full px-3 py-2 text-sm font-medium transition-colors hover:bg-white/[0.05] hover:text-foreground",
                 pathname === link.href
-                  ? "text-primary"
+                  ? "bg-primary/12 text-primary"
                   : "text-muted-foreground",
               )}
             >
@@ -211,7 +211,7 @@ export default function Header() {
                         className={cn(
                           "flex items-center gap-3.5 rounded-2xl px-3 py-3 transition-all duration-200",
                           isActive
-                            ? "bg-primary/15"
+                            ? "bg-primary/12 ring-1 ring-primary/25"
                             : "hover:bg-white/[0.03]",
                         )}
                       >
@@ -246,7 +246,7 @@ export default function Header() {
 
                         {/* Badge or chevron */}
                         {isWatchlist && watchlistItems.length > 0 ? (
-                          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">
+                          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
                             {watchlistItems.length}
                           </span>
                         ) : (

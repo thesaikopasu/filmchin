@@ -69,22 +69,22 @@ export default async function Home() {
             <a
               key={genre.id}
               href={`/genres/${genre.id}?name=${encodeURIComponent(genre.name)}`}
-              className="glass shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-white/10"
+              className="glass shrink-0 rounded-full px-4 py-2.5 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
             >
               {genre.name}
             </a>
           ))}
         </div>
 
-        <MediaCarousel title="Trending Today">
+        <MediaCarousel title="پربازدید امروز">
           {renderCarouselItems(trendingDay)}
         </MediaCarousel>
 
-        <MediaCarousel title="Trending This Week">
+        <MediaCarousel title="پربازدید این هفته">
           {renderCarouselItems(trendingWeek)}
         </MediaCarousel>
 
-        <MediaCarousel title="Popular Movies" viewAllHref="/movies">
+        <MediaCarousel title="فیلم‌های محبوب" viewAllHref="/movies">
           {popularMovies.slice(0, 20).map((movie, i) => (
             <div key={movie.id} className="w-[160px] shrink-0 sm:w-[185px]">
               <MediaCard
@@ -100,7 +100,7 @@ export default async function Home() {
           ))}
         </MediaCarousel>
 
-        <MediaCarousel title="Popular TV Shows" viewAllHref="/tv">
+        <MediaCarousel title="سریال‌های محبوب" viewAllHref="/tv">
           {popularTV.slice(0, 20).map((show, i) => (
             <div key={show.id} className="w-[160px] shrink-0 sm:w-[185px]">
               <MediaCard
@@ -116,7 +116,7 @@ export default async function Home() {
           ))}
         </MediaCarousel>
 
-        <MediaCarousel title="Upcoming" viewAllHref="/upcoming">
+        <MediaCarousel title="به‌زودی" viewAllHref="/upcoming">
           {upcoming.slice(0, 20).map((movie, i) => (
             <div key={movie.id} className="w-[160px] shrink-0 sm:w-[185px]">
               <MediaCard

@@ -80,11 +80,11 @@ export default function SurprisePage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber/20">
-              <Dice5 className="h-6 w-6 text-amber" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/15 ring-1 ring-primary/25">
+              <Dice5 className="h-6 w-6 text-primary" />
             </div>
             <div className="min-w-0">
-              <h1 className="font-display text-3xl font-bold text-primary">
+              <h1 className="font-display text-3xl font-bold text-foreground">
                 فیلم‌چین
               </h1>
               <p className="text-sm text-muted-foreground">
@@ -98,7 +98,7 @@ export default function SurprisePage() {
           <button
             onClick={shuffle}
             disabled={isPending}
-            className="flex shrink-0 items-center gap-2 rounded-xl bg-amber px-5 py-3 font-semibold text-amber-foreground transition-all hover:bg-amber/90 active:scale-95 disabled:opacity-50"
+            className="flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-50"
           >
             {isPending ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -110,7 +110,7 @@ export default function SurprisePage() {
         </div>
 
         {/* Mode toggle: random (taste pools) vs genre */}
-        <div className="flex flex-wrap gap-2">
+        <div className="glass inline-flex gap-1 rounded-full p-1">
           {(
             [
               { value: "random", label: "تصادفی" },
@@ -127,10 +127,10 @@ export default function SurprisePage() {
                 }
               }}
               className={cn(
-                "rounded-full px-5 py-2 text-sm font-semibold transition-colors",
+                "min-h-11 rounded-full px-6 py-2 text-sm font-semibold transition-colors",
                 mode === option.value
-                  ? "bg-primary text-primary-foreground"
-                  : "glass hover:bg-white/10",
+                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/25"
+                  : "text-muted-foreground hover:bg-white/10 hover:text-foreground",
               )}
             >
               {option.label}
@@ -146,7 +146,7 @@ export default function SurprisePage() {
                 type="button"
                 disabled={genres.length === 0}
                 aria-label="انتخاب ژانر"
-                className="glass flex h-12 w-full items-center justify-between gap-2 rounded-xl px-4 text-base font-medium transition-colors hover:bg-white/10 disabled:opacity-50 sm:max-w-sm"
+                className="glass flex h-12 w-full items-center justify-between gap-2 rounded-xl px-4 text-base font-medium transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:max-w-sm"
               >
                 <span className={selectedGenre === undefined ? "text-muted-foreground" : undefined}>
                   {selectedGenre === INDIAN_FILM_ID
@@ -170,7 +170,7 @@ export default function SurprisePage() {
               >
                 <DropdownMenuRadioItem
                   value={String(INDIAN_FILM_ID)}
-                  className="min-h-11 cursor-pointer rounded-lg px-3 text-base"
+                  className="min-h-11 cursor-pointer rounded-lg px-3 text-base focus:bg-accent focus:text-accent-foreground"
                 >
                   فیلم هندی
                 </DropdownMenuRadioItem>
@@ -178,7 +178,7 @@ export default function SurprisePage() {
                   <DropdownMenuRadioItem
                     key={genre.id}
                     value={String(genre.id)}
-                    className="min-h-11 cursor-pointer rounded-lg px-3 text-base"
+                    className="min-h-11 cursor-pointer rounded-lg px-3 text-base focus:bg-accent focus:text-accent-foreground"
                   >
                     {genre.name}
                   </DropdownMenuRadioItem>
@@ -191,15 +191,28 @@ export default function SurprisePage() {
 
       {/* Result */}
       {isPending && !hasLoaded && (
-        <div className="flex items-center justify-center py-24">
-          <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+        <div
+          aria-hidden
+          className="mt-6 flex animate-pulse flex-col gap-6 rounded-3xl border border-white/10 bg-muted/40 p-5 sm:flex-row sm:gap-8 sm:p-8"
+        >
+          <div className="mx-auto aspect-[2/3] w-40 shrink-0 rounded-2xl bg-white/[0.06] sm:mx-0 sm:w-52" />
+          <div className="flex-1 space-y-4 py-2">
+            <div className="h-6 w-24 rounded-full bg-white/[0.06]" />
+            <div className="h-10 w-3/4 rounded-lg bg-white/[0.06]" />
+            <div className="h-4 w-1/3 rounded bg-white/[0.06]" />
+            <div className="space-y-2 pt-2">
+              <div className="h-4 w-full rounded bg-white/[0.06]" />
+              <div className="h-4 w-5/6 rounded bg-white/[0.06]" />
+              <div className="h-4 w-2/3 rounded bg-white/[0.06]" />
+            </div>
+          </div>
         </div>
       )}
 
       {result && (
         <section
           className={cn(
-            "relative mt-6 overflow-hidden rounded-3xl border border-white/10 bg-muted/40 transition-opacity duration-500",
+            "relative mt-6 overflow-hidden rounded-3xl border border-white/10 bg-muted/40 shadow-2xl shadow-black/50 ring-1 ring-white/[0.04] transition-opacity duration-500",
             isPending ? "opacity-40" : "opacity-100",
           )}
         >
@@ -227,7 +240,7 @@ export default function SurprisePage() {
                 href={`/movies/${result.movie.id}`}
                 className="mx-auto shrink-0 sm:mx-0"
               >
-                <div className="relative aspect-[2/3] w-40 overflow-hidden rounded-xl bg-muted shadow-2xl transition-transform hover:scale-[1.02] sm:w-52">
+                <div className="relative aspect-[2/3] w-40 overflow-hidden rounded-2xl bg-muted shadow-2xl ring-1 ring-white/15 transition-transform hover:scale-[1.02] sm:w-52">
                   <Image
                     src={getPosterURL(result.movie.poster_path, "large")}
                     alt={result.movie.title}
@@ -248,19 +261,19 @@ export default function SurprisePage() {
                   {result.movie.vote_count.toLocaleString("fa-IR")} رأی
                 </span>
                 {result.tastePool && (
-                  <Badge variant="secondary">{result.tastePool}</Badge>
+                  <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary">{result.tastePool}</Badge>
                 )}
               </div>
 
               <Link href={`/movies/${result.movie.id}`}>
-                <h2 className="font-display text-3xl font-bold leading-snug text-white transition-colors hover:text-primary sm:text-4xl">
+                <h2 className="font-display text-3xl font-bold leading-relaxed text-white transition-colors hover:text-primary sm:text-4xl">
                   {result.movie.title}
                 </h2>
               </Link>
 
               {result.movie.original_title &&
                 result.movie.original_title !== result.movie.title && (
-                  <p dir="auto" className="text-sm text-white/50">
+                  <p dir="auto" className="text-sm tracking-wide text-white/45">
                     {result.movie.original_title}
                   </p>
                 )}
@@ -287,14 +300,18 @@ export default function SurprisePage() {
 
               <div className="flex flex-wrap gap-2">
                 {result.movie.genres.map((genre) => (
-                  <Badge key={genre.id} variant="secondary">
+                  <Badge
+                    key={genre.id}
+                    variant="outline"
+                    className="border-purple-400/30 bg-purple-500/10 text-purple-200"
+                  >
                     {genre.name}
                   </Badge>
                 ))}
               </div>
 
               {result.movie.overview && (
-                <p className="max-w-3xl text-sm leading-8 text-white/80 sm:text-base">
+                <p className="max-w-3xl text-[15px] leading-9 text-white/85 sm:text-base sm:leading-9">
                   {result.movie.overview}
                 </p>
               )}
@@ -303,7 +320,7 @@ export default function SurprisePage() {
                 <button
                   onClick={shuffle}
                   disabled={isPending}
-                  className="flex items-center gap-2 rounded-lg bg-amber px-5 py-2.5 text-sm font-semibold text-amber-foreground transition-colors hover:bg-amber/90 disabled:opacity-50"
+                  className="flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-50"
                 >
                   {isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -323,14 +340,14 @@ export default function SurprisePage() {
                         : "",
                     })
                   }
-                  className="flex items-center gap-2 rounded-lg bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+                  className="flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-primary/40 hover:bg-white/10"
                 >
                   <Eye className="h-4 w-4" />
                   دیدمش
                 </button>
                 <Link
                   href={`/movies/${result.movie.id}`}
-                  className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                  className="flex min-h-11 items-center rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-purple-400/40 hover:bg-purple-500/10"
                 >
                   جزئیات فیلم
                 </Link>

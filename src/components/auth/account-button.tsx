@@ -40,7 +40,7 @@ export default function AccountButton() {
 
   if (!email) {
     return (
-      <Button asChild variant="ghost" size="sm">
+      <Button asChild variant="outline" size="sm" className="border-white/12 bg-white/[0.04] hover:border-primary/40">
         <Link href="/login">
           <LogIn className="h-4 w-4" />
           ورود / ثبت‌نام
@@ -59,7 +59,7 @@ export default function AccountButton() {
   return (
     <DropdownMenu dir="rtl">
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm">
+        <Button variant="outline" size="sm" className="border-white/12 bg-white/[0.04] hover:border-primary/40">
           <UserRound className="h-4 w-4" />
           حساب کاربری
           <ChevronDown className="h-3.5 w-3.5 opacity-60" />

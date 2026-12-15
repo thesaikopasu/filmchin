@@ -2,11 +2,17 @@ import Footer from "@/components/blocks/Footer";
 import Header from "@/components/blocks/Header";
 import { cn } from "@/lib/utils";
 import { Metadata } from "next";
-import { DM_Sans, Inter } from "next/font/google";
+import { DM_Sans, Inter, Vazirmatn } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
-const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-display" });
+// Vazirmatn for Persian text; next/font self-hosts it on our own domain,
+// so Iranian users never fetch fonts from Google directly.
+const vazirmatn = Vazirmatn({
+  subsets: ["arabic"],
+  variable: "--font-sans",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://filmchin.buildlog.cv"),
@@ -20,11 +26,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="fa" className="dark">
       <body
         className={cn(
           "min-h-screen bg-background font-sans antialiased",
           dmSans.variable,
+          vazirmatn.variable,
         )}
       >
         <div className="flex min-h-screen w-full flex-col pt-16">
