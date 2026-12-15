@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useSeen } from "@/hooks/use-seen";
+import { FAST_SLOW_FAST_EASE, PILL_TRANSITION } from "@/lib/motion";
 import { getBackdropURL, getPosterURL, humanizeDuration } from "@/lib/movies";
 import { cn } from "@/lib/utils";
 import { Genre } from "@/types/common";
@@ -145,12 +146,7 @@ function SurprisePageInner() {
                 <motion.span
                   layoutId="surprise-mode-pill"
                   className="absolute inset-0 rounded-full bg-primary shadow-md shadow-primary/25"
-                  transition={{
-                    type: "spring",
-                    stiffness: 480,
-                    damping: 42,
-                    mass: 0.9,
-                  }}
+                  transition={PILL_TRANSITION}
                 />
               )}
               <span className="relative z-10">{option.label}</span>
@@ -234,7 +230,7 @@ function SurprisePageInner() {
           key={result.movie.id}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: isPending ? 0.4 : 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.38, ease: FAST_SLOW_FAST_EASE }}
           className="relative mt-6 overflow-hidden rounded-3xl border border-white/10 bg-muted/40 shadow-2xl shadow-black/50 ring-1 ring-white/[0.04]"
         >
           {/* Backdrop */}

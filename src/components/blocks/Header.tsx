@@ -11,6 +11,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useWatchlist } from "@/hooks/use-watchlist";
+import { PILL_DURATION_MS, PILL_TRANSITION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import {
   Bookmark,
@@ -128,12 +129,7 @@ export default function Header() {
                   <motion.span
                     layoutId="desktop-nav-pill"
                     className="absolute inset-0 rounded-full bg-primary/12 ring-1 ring-primary/25"
-                    transition={{
-                      type: "spring",
-                      stiffness: 480,
-                      damping: 42,
-                      mass: 0.9,
-                    }}
+                    transition={PILL_TRANSITION}
                   />
                 )}
                 <span className="relative z-10">{link.label}</span>
@@ -267,7 +263,7 @@ export default function Header() {
                           sheetTimer.current = setTimeout(() => {
                             router.push(link.href);
                             setSheetOpen(false);
-                          }, 340);
+                          }, PILL_DURATION_MS);
                         }}
                         className={cn(
                           "relative flex items-center gap-3.5 rounded-2xl px-3 py-3 transition-colors duration-300",
@@ -278,12 +274,7 @@ export default function Header() {
                           <motion.span
                             layoutId="mobile-nav-pill"
                             className="absolute inset-0 rounded-2xl bg-primary/12 ring-1 ring-primary/25"
-                            transition={{
-                              type: "spring",
-                              stiffness: 480,
-                              damping: 42,
-                              mass: 0.9,
-                            }}
+                            transition={PILL_TRANSITION}
                           />
                         )}
                         {/* Icon */}
