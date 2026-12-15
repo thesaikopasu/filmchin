@@ -87,11 +87,11 @@ export default async function Home() {
       </section>
 
       <div className="space-y-12 py-12">
-        <MediaCarousel title="پربازدید امروز">
+        <MediaCarousel title="پربازدید امروز" viewAllHref="/trending">
           {renderCarouselItems(trendingDay)}
         </MediaCarousel>
 
-        <MediaCarousel title="فیلم‌های محبوب" viewAllHref="/movies">
+        <MediaCarousel title="فیلم‌های محبوب" viewAllHref="/popular">
           {renderCarouselItems(popularMovies)}
         </MediaCarousel>
       </div>

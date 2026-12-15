@@ -42,12 +42,27 @@ export function MediaCarousel({
   return (
     <section className={cn("space-y-4", className)}>
       <div className="flex items-center justify-between px-4 sm:px-8">
-        <h2 className="text-xl font-bold text-primary sm:text-2xl">{title}</h2>
+        {viewAllHref ? (
+          <h2>
+            <Link
+              href={viewAllHref}
+              className="group/title -my-2 inline-flex min-h-11 items-center gap-1 py-2 text-xl font-bold text-primary transition-colors hover:text-primary/80 sm:text-2xl"
+              aria-label={`همه‌ی ${title}`}
+            >
+              {title}
+              <ChevronLeft className="h-5 w-5 shrink-0 transition-transform group-hover/title:-translate-x-0.5" />
+            </Link>
+          </h2>
+        ) : (
+          <h2 className="text-xl font-bold text-primary sm:text-2xl">
+            {title}
+          </h2>
+        )}
         <div className="flex items-center gap-2">
           {viewAllHref && (
             <Link
               href={viewAllHref}
-              className="text-sm text-muted-foreground transition-colors hover:text-primary"
+              className="-my-2 inline-flex min-h-11 items-center py-2 text-sm text-muted-foreground transition-colors hover:text-primary"
             >
               همه
             </Link>

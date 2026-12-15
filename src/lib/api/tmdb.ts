@@ -71,8 +71,11 @@ export async function tmdbFetch<T>(
 export async function fetchTrending(
   mediaType: "all" | "movie" | "tv" = "all",
   timeWindow: "day" | "week" = "day",
+  page: number = 1,
 ): Promise<TMDBPaginatedResponse<Movie | TVShow>> {
-  return tmdbFetch(`/trending/${mediaType}/${timeWindow}`);
+  return tmdbFetch(`/trending/${mediaType}/${timeWindow}`, {
+    page: String(page),
+  });
 }
 
 // ── Movies ──
