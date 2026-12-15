@@ -8,6 +8,10 @@ import {
   OTP_TTL_MS,
   sameOrigin,
 } from "@/lib/auth";
+import {
+  assessBotRisk,
+  botChallengePayload,
+} from "@/lib/bot-protection";
 import { databaseConfigured, getDb } from "@/lib/db";
 import { emailConfigured, sendLoginCode } from "@/lib/email";
 
@@ -25,6 +29,28 @@ export async function POST(request: Request) {
   const email = normalizeEmail(body?.email);
   if (!email) {
     return NextResponse.json({ error: "ایمیل معتبر وارد کن." }, { status: 400 });
+  }
+
+  const botDecision = await assessBotRisk("auth_request_code", {
+    setDeviceCookie: true,
+  });
+  if (botDecision.mode === "block") {
+    return NextResponse.json(
+      {
+        error: "به‌خاطر درخواست‌های غیرعادی، ارسال کد موقتاً محدود شده است.",
+        retryAfterSeconds: botDecision.retryAfterSeconds,
+      },
+      { status: 429 },
+    );
+  }
+  if (botDecision.mode !== "allow") {
+    return NextResponse.json(
+      {
+        error: "برای ادامه، بررسی امنیتی رو کامل کن.",
+        botChallenge: botChallengePayload("auth_request_code", botDecision),
+      },
+      { status: 428 },
+    );
   }
 
   const now = Date.now();

@@ -1,5 +1,6 @@
 "use client";
 
+import { useBotChallenge } from "@/components/bot/bot-challenge";
 import { MediaCard } from "@/components/media/media-card";
 import { RatingBadge } from "@/components/media/rating-badge";
 import { VideoPlayer } from "@/components/media/video-player";
@@ -42,6 +43,8 @@ function SurprisePageInner() {
   );
   const [selectedGenre, setSelectedGenre] = useState<number | undefined>();
   const [result, setResult] = useState<MovieResult | null>(null);
+  const [botError, setBotError] = useState("");
+  const { requestChallenge } = useBotChallenge();
   const [isPending, startTransition] = useTransition();
   const [hasLoaded, setHasLoaded] = useState(false);
   // Poster/backdrop fade in once loaded instead of popping in.
@@ -62,24 +65,52 @@ function SurprisePageInner() {
     if (mode === "genre" && selectedGenre === undefined) return;
     const excludeIds = seenIdsKey ? seenIdsKey.split(",").map(Number) : [];
     startTransition(async () => {
-      const data = await getRandomMovie(
+      setBotError("");
+      let data = await getRandomMovie(
         mode === "genre" ? selectedGenre : undefined,
         excludeIds,
       );
+      if (data && "challengeRequired" in data) {
+        if (data.mode === "block") {
+          setBotError(
+            "به‌خاطر درخواست‌های غیرعادی، انتخاب فیلم موقتاً محدود شده. چند دقیقه دیگه دوباره تلاش کن.",
+          );
+          setHasLoaded(true);
+          return;
+        }
+        const solved = await requestChallenge("pick", data.mode);
+        if (!solved) {
+          setBotError("برای ادامه، بررسی امنیتی رو کامل کن.");
+          setHasLoaded(true);
+          return;
+        }
+        data = await getRandomMovie(
+          mode === "genre" ? selectedGenre : undefined,
+          excludeIds,
+        );
+      }
+      const movieData =
+        data && "movie" in data && data.movie
+          ? {
+              movie: data.movie,
+              trailerKey: data.trailerKey,
+              tastePool: data.tastePool,
+            }
+          : null;
       // Start fetching poster/backdrop immediately so they are already
       // downloading while React renders the card.
-      if (data?.movie.poster_path) {
+      if (movieData?.movie.poster_path) {
         const img = new window.Image();
-        img.src = getPosterURL(data.movie.poster_path, "large");
+        img.src = getPosterURL(movieData.movie.poster_path, "large");
       }
-      if (data?.movie.backdrop_path) {
+      if (movieData?.movie.backdrop_path) {
         const img = new window.Image();
-        img.src = getBackdropURL(data.movie.backdrop_path, "large");
+        img.src = getBackdropURL(movieData.movie.backdrop_path, "large");
       }
-      setResult(data);
+      setResult(movieData);
       setHasLoaded(true);
     });
-  }, [mode, selectedGenre, seenIdsKey]);
+  }, [mode, requestChallenge, selectedGenre, seenIdsKey]);
 
   // «فیلم‌های مشابه» loads after the pick is on screen; it never
   // blocks or delays the main suggestion.
@@ -478,8 +509,8 @@ function SurprisePageInner() {
       {!isPending && hasLoaded && !result && (
         <div className="flex flex-col items-center justify-center gap-4 p-8 py-20">
           <p className="text-center text-lg text-muted-foreground">
-            فیلمی پیدا نشد. یا فیلترها رو عوض کن، یا کلید API تی‌ام‌دی‌بی
-            (MOVIE_DB_API_KEY) تنظیم نشده.
+            {botError ||
+              "فیلمی پیدا نشد. یا فیلترها رو عوض کن، یا کلید API تی‌ام‌دی‌بی (MOVIE_DB_API_KEY) تنظیم نشده."}
           </p>
           <button
             onClick={() => {

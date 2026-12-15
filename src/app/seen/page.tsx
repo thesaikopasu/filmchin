@@ -1,5 +1,6 @@
 "use client";
 
+import { useBotChallenge } from "@/components/bot/bot-challenge";
 import { useSeen } from "@/hooks/use-seen";
 import { getPosterURL } from "@/lib/movies";
 import { cn } from "@/lib/utils";
@@ -28,11 +29,13 @@ function cleanTitleLine(line: string): string {
 
 export default function SeenPage() {
   const { items, add, addMany, remove, has } = useSeen();
+  const { requestChallenge } = useBotChallenge();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SeenCandidate[]>([]);
   const [searchError, setSearchError] = useState(false);
   const [isSearching, startSearch] = useTransition();
 
+  const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState("");
   const [importReport, setImportReport] = useState<string | null>(null);
   const [isImporting, startImport] = useTransition();
@@ -40,9 +43,21 @@ export default function SeenPage() {
   function handleSearch() {
     if (!query.trim()) return;
     startSearch(async () => {
-      const { results: found, error } = await searchSeenCandidates(query);
-      setResults(found);
-      setSearchError(error);
+      let response = await searchSeenCandidates(query);
+      if (response.challengeRequired && response.challengeMode) {
+        if (response.challengeMode === "block") {
+          setSearchError(true);
+          return;
+        }
+        const solved = await requestChallenge(
+          "seen_search",
+          response.challengeMode,
+        );
+        if (!solved) return;
+        response = await searchSeenCandidates(query);
+      }
+      setResults(response.results);
+      setSearchError(response.error);
     });
   }
 
@@ -54,7 +69,25 @@ export default function SeenPage() {
     if (titles.length === 0) return;
     setImportReport(null);
     startImport(async () => {
-      const { matched, notFound, error } = await matchSeenTitles(titles);
+      let response = await matchSeenTitles(titles);
+      if (response.challengeRequired && response.challengeMode) {
+        if (response.challengeMode === "block") {
+          setImportReport(
+            "به‌خاطر درخواست‌های غیرعادی، وارد کردن لیست موقتاً محدود شده. چند دقیقه دیگه دوباره تلاش کن.",
+          );
+          return;
+        }
+        const solved = await requestChallenge(
+          "seen_import",
+          response.challengeMode,
+        );
+        if (!solved) {
+          setImportReport("برای وارد کردن لیست، بررسی امنیتی رو کامل کن.");
+          return;
+        }
+        response = await matchSeenTitles(titles);
+      }
+      const { matched, notFound, error } = response;
       const added = addMany(matched);
       if (error) {
         setImportReport(
@@ -92,7 +125,7 @@ export default function SeenPage() {
       {/* Search & add */}
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">افزودن با جستجو</h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <input
             type="search"
             dir="auto"
@@ -100,12 +133,12 @@ export default function SeenPage() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
             placeholder="اسم فیلم رو بنویس…"
-            className="h-12 min-w-0 flex-1 rounded-xl border border-border bg-white/[0.04] px-4 text-base outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-ring/40"
+            className="h-12 min-w-0 basis-full rounded-xl border border-border bg-white/[0.04] px-4 text-base outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-ring/40 sm:basis-auto sm:flex-1"
           />
           <button
             onClick={handleSearch}
             disabled={isSearching}
-            className="flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-50"
+            className="flex min-h-12 flex-1 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-50 sm:flex-none"
           >
             {isSearching ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -114,7 +147,59 @@ export default function SeenPage() {
             )}
             جستجو
           </button>
+          <button
+            type="button"
+            onClick={() => setShowImport((open) => !open)}
+            aria-expanded={showImport}
+            aria-controls="seen-text-import"
+            className={cn(
+              "glass flex min-h-12 flex-1 shrink-0 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition-all active:scale-95 sm:flex-none",
+              showImport
+                ? "border-purple-400/50 text-purple-300"
+                : "hover:border-purple-400/50 hover:text-purple-300",
+            )}
+          >
+            <Upload className="h-5 w-5" />
+            وارد کردن از متن
+          </button>
         </div>
+
+        {showImport && (
+          <div
+            id="seen-text-import"
+            className="glass animate-fade-in space-y-3 rounded-2xl p-4 sm:p-5"
+          >
+            <div>
+              <h3 className="font-semibold">وارد کردن از متن</h3>
+              <p className="mt-1 text-sm leading-7 text-muted-foreground">
+                لیست فیلم‌هات رو اینجا پیست کن، هر خط یک فیلم. خودکار
+                پیداشون می‌کنم و به دیده‌ها اضافه می‌کنم.
+              </p>
+            </div>
+            <textarea
+              dir="auto"
+              autoFocus
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              rows={8}
+              placeholder={"Fight Club\nParasite\n12 Angry Men"}
+              className="w-full rounded-xl border border-border bg-white/[0.04] p-4 text-base leading-8 outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-ring/40"
+            />
+            <button
+              onClick={handleImport}
+              disabled={isImporting || !importText.trim()}
+              className="flex min-h-12 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-50"
+            >
+              {isImporting ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <Upload className="h-5 w-5" />
+              )}
+              وارد کن
+            </button>
+            {importReport && <p className="text-sm">{importReport}</p>}
+          </div>
+        )}
 
         {searchError && (
           <p className="text-sm text-red-400">
@@ -186,36 +271,6 @@ export default function SeenPage() {
             })}
           </ul>
         )}
-      </section>
-
-      {/* Text import */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">وارد کردن لیست متنی</h2>
-        <p className="text-sm text-muted-foreground">
-          لیست فیلم‌هات رو اینجا پیست کن، هر خط یک فیلم. خودکار پیداشون می‌کنم
-          و به دیده‌ها اضافه می‌کنم.
-        </p>
-        <textarea
-          dir="auto"
-          value={importText}
-          onChange={(e) => setImportText(e.target.value)}
-          rows={8}
-          placeholder={"Fight Club\nParasite\n12 Angry Men"}
-          className="w-full rounded-xl border border-border bg-white/[0.04] p-4 text-base leading-8 outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-ring/40"
-        />
-        <button
-          onClick={handleImport}
-          disabled={isImporting || !importText.trim()}
-          className="flex min-h-12 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-50"
-        >
-          {isImporting ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
-          ) : (
-            <Upload className="h-5 w-5" />
-          )}
-          وارد کن
-        </button>
-        {importReport && <p className="text-sm">{importReport}</p>}
       </section>
 
       {/* Seen list */}

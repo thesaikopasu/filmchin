@@ -96,6 +96,31 @@ export async function getDb(): Promise<Client> {
            used_at INTEGER
          )`,
         "CREATE INDEX IF NOT EXISTS otp_codes_email_created ON otp_codes (email, created_at)",
+        `CREATE TABLE IF NOT EXISTS bot_events (
+           id INTEGER PRIMARY KEY AUTOINCREMENT,
+           created_at INTEGER NOT NULL,
+           action TEXT NOT NULL,
+           ip_hash TEXT NOT NULL,
+           subnet_hash TEXT NOT NULL,
+           device_hash TEXT NOT NULL,
+           score INTEGER NOT NULL,
+           outcome TEXT NOT NULL
+         )`,
+        "CREATE INDEX IF NOT EXISTS bot_events_created ON bot_events (created_at)",
+        "CREATE INDEX IF NOT EXISTS bot_events_ip_created ON bot_events (ip_hash, created_at)",
+        "CREATE INDEX IF NOT EXISTS bot_events_device_created ON bot_events (device_hash, created_at)",
+        `CREATE TABLE IF NOT EXISTS bot_challenges (
+           id_hash TEXT PRIMARY KEY,
+           action TEXT NOT NULL,
+           difficulty INTEGER NOT NULL,
+           ip_hash TEXT NOT NULL,
+           device_hash TEXT NOT NULL,
+           fallback_answer_hash TEXT NOT NULL,
+           created_at INTEGER NOT NULL,
+           expires_at INTEGER NOT NULL,
+           used_at INTEGER
+         )`,
+        "CREATE INDEX IF NOT EXISTS bot_challenges_expires ON bot_challenges (expires_at)",
       ],
       "write",
     );

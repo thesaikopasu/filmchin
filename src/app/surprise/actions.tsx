@@ -8,6 +8,7 @@ import {
   fetchMovieVideos,
 } from "@/lib/api/tmdb";
 import { DiscoverParams } from "@/lib/api/types";
+import { assessBotRisk } from "@/lib/bot-protection";
 import { Movie } from "@/types/movies";
 
 export async function getGenres() {
@@ -82,6 +83,14 @@ export async function getRandomMovie(
   genreId?: number,
   excludeIds: number[] = [],
 ) {
+  const botDecision = await assessBotRisk("pick", { setDeviceCookie: true });
+  if (botDecision.mode !== "allow") {
+    return {
+      challengeRequired: true as const,
+      mode: botDecision.mode,
+      retryAfterSeconds: botDecision.retryAfterSeconds,
+    };
+  }
   const pool = genreId ? null : pickTastePool();
   const indian = genreId === INDIAN_FILM_ID;
   const params: DiscoverParams = {
@@ -173,6 +182,8 @@ export async function getSimilarMovies(
   movieId: number,
   excludeIds: number[] = [],
 ) {
+  const botDecision = await assessBotRisk("similar", { record: false });
+  if (botDecision.mode !== "allow") return [];
   try {
     const excluded = new Set(excludeIds);
     const similar = await fetchSimilarMovies(movieId);

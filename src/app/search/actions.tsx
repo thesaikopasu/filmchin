@@ -1,6 +1,7 @@
 "use server";
 
 import { fetchMovieGenres, searchMulti, searchPerson } from "@/lib/api/tmdb";
+import { assessBotRisk } from "@/lib/bot-protection";
 import { redirect } from "next/navigation";
 
 export async function search(formData: FormData) {
@@ -11,6 +12,18 @@ export async function search(formData: FormData) {
 }
 
 export async function getSearchResults(query: string, page: number = 1) {
+  const botDecision = await assessBotRisk("search");
+  if (botDecision.mode !== "allow") {
+    return {
+      results: [],
+      actors: [],
+      totalPages: 0,
+      totalResults: 0,
+      genres: [],
+      challengeRequired: true as const,
+      challengeMode: botDecision.mode,
+    };
+  }
   const [results, genresData, people] = await Promise.all([
     searchMulti(query, page),
     fetchMovieGenres(),
@@ -36,5 +49,7 @@ export async function getSearchResults(query: string, page: number = 1) {
     totalPages: results.total_pages,
     totalResults: results.total_results,
     genres: genresData.genres,
+    challengeRequired: false as const,
+    challengeMode: undefined,
   };
 }

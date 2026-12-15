@@ -1,4 +1,5 @@
 import AmbientBackground from "@/components/blocks/AmbientBackground";
+import { BotChallengeProvider } from "@/components/bot/bot-challenge";
 import Footer from "@/components/blocks/Footer";
 import MotionProvider from "@/components/motion-provider";
 import Header from "@/components/blocks/Header";
@@ -37,12 +38,14 @@ export default function RootLayout({
         )}
       >
         <MotionProvider>
-          <AmbientBackground />
-          <div className="relative z-10 flex min-h-screen w-full flex-col pt-16">
-            <Header />
-            {children}
-            <Footer />
-          </div>
+          <BotChallengeProvider>
+            <AmbientBackground />
+            <div className="relative z-10 flex min-h-screen w-full flex-col pt-16">
+              <Header />
+              {children}
+              <Footer />
+            </div>
+          </BotChallengeProvider>
         </MotionProvider>
       </body>
     </html>

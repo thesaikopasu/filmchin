@@ -1,5 +1,6 @@
 "use client";
 
+import { useBotChallenge } from "@/components/bot/bot-challenge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
@@ -13,6 +14,7 @@ function toEnglishDigits(value: string): string {
 
 export default function AuthForm() {
   const router = useRouter();
+  const { requestChallenge } = useBotChallenge();
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -31,12 +33,28 @@ export default function AuthForm() {
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/auth/request-code", {
+      let res = await fetch("/api/auth/request-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-      const data = await res.json().catch(() => ({}));
+      let data = await res.json().catch(() => ({}));
+      if (res.status === 428 && data.botChallenge) {
+        const solved = await requestChallenge(
+          "auth_request_code",
+          data.botChallenge.mode,
+        );
+        if (!solved) {
+          setError("برای فرستادن کد، بررسی امنیتی رو کامل کن.");
+          return false;
+        }
+        res = await fetch("/api/auth/request-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        data = await res.json().catch(() => ({}));
+      }
       if (typeof data.retryAfterSeconds === "number") {
         setCooldown(data.retryAfterSeconds);
       }

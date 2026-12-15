@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { currentUser, sameOrigin } from "@/lib/auth";
+import {
+  assessBotRisk,
+  botChallengePayload,
+} from "@/lib/bot-protection";
 import { databaseConfigured, getDb } from "@/lib/db";
 
 interface SeenInput {
@@ -72,6 +76,30 @@ export async function POST(request: Request) {
   const items = rawItems
     .map(parseItem)
     .filter((item): item is SeenInput => item !== null);
+  if (items.length > 0) {
+    const botDecision = await assessBotRisk("seen_write", {
+      setDeviceCookie: true,
+      weight: items.length > 500 ? 25 : items.length > 100 ? 15 : items.length > 20 ? 5 : 0,
+    });
+    if (botDecision.mode === "block") {
+      return NextResponse.json(
+        {
+          error: "به‌خاطر درخواست‌های غیرعادی، ثبت دیده‌ها موقتاً محدود شده است.",
+          retryAfterSeconds: botDecision.retryAfterSeconds,
+        },
+        { status: 429 },
+      );
+    }
+    if (botDecision.mode !== "allow") {
+      return NextResponse.json(
+        {
+          error: "برای ادامه، بررسی امنیتی رو کامل کن.",
+          botChallenge: botChallengePayload("seen_write", botDecision),
+        },
+        { status: 428 },
+      );
+    }
+  }
   const db = await getDb();
   if (items.length > 0) {
     await db.batch(
@@ -101,6 +129,25 @@ export async function DELETE(request: Request) {
   const id = Number(new URL(request.url).searchParams.get("id"));
   if (!Number.isInteger(id) || id <= 0) {
     return NextResponse.json({ error: "فیلم نامعتبر است." }, { status: 400 });
+  }
+  const botDecision = await assessBotRisk("seen_write", {
+    setDeviceCookie: true,
+  });
+  if (botDecision.mode !== "allow") {
+    return NextResponse.json(
+      {
+        error:
+          botDecision.mode === "block"
+            ? "به‌خاطر درخواست‌های غیرعادی، ثبت دیده‌ها موقتاً محدود شده است."
+            : "برای ادامه، بررسی امنیتی رو کامل کن.",
+        botChallenge:
+          botDecision.mode === "block"
+            ? undefined
+            : botChallengePayload("seen_write", botDecision),
+        retryAfterSeconds: botDecision.retryAfterSeconds,
+      },
+      { status: botDecision.mode === "block" ? 429 : 428 },
+    );
   }
   const db = await getDb();
   await db.execute({

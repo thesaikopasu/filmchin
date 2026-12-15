@@ -1,6 +1,7 @@
 "use server";
 
 import { searchMulti } from "@/lib/api/tmdb";
+import { assessBotRisk } from "@/lib/bot-protection";
 import { Movie } from "@/types/movies";
 
 export interface SeenCandidate {
@@ -33,8 +34,24 @@ async function searchMovies(query: string): Promise<SeenCandidate[]> {
 /** Search movies by name for the seen-films picker. */
 export async function searchSeenCandidates(
   query: string,
-): Promise<{ results: SeenCandidate[]; error: boolean }> {
+): Promise<{
+  results: SeenCandidate[];
+  error: boolean;
+  challengeRequired?: boolean;
+  challengeMode?: "invisible" | "checkbox" | "block";
+}> {
   if (!query.trim()) return { results: [], error: false };
+  const botDecision = await assessBotRisk("seen_search", {
+    setDeviceCookie: true,
+  });
+  if (botDecision.mode !== "allow") {
+    return {
+      results: [],
+      error: false,
+      challengeRequired: true,
+      challengeMode: botDecision.mode,
+    };
+  }
   try {
     return { results: await searchMovies(query.trim()), error: false };
   } catch {
@@ -51,7 +68,22 @@ export async function matchSeenTitles(titles: string[]): Promise<{
   matched: SeenCandidate[];
   notFound: string[];
   error: boolean;
+  challengeRequired?: boolean;
+  challengeMode?: "invisible" | "checkbox" | "block";
 }> {
+  const botDecision = await assessBotRisk("seen_import", {
+    setDeviceCookie: true,
+    weight: titles.length > 50 ? 20 : titles.length > 20 ? 10 : 0,
+  });
+  if (botDecision.mode !== "allow") {
+    return {
+      matched: [],
+      notFound: [],
+      error: false,
+      challengeRequired: true,
+      challengeMode: botDecision.mode,
+    };
+  }
   const matched: SeenCandidate[] = [];
   const notFound: string[] = [];
 

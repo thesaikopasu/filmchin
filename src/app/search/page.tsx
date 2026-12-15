@@ -1,3 +1,4 @@
+import { BotChallengeGate } from "@/components/bot/bot-challenge";
 import { MediaCard } from "@/components/media/media-card";
 import { getProfileURL } from "@/lib/movies";
 import { Movie } from "@/types/movies";
@@ -41,6 +42,27 @@ export default async function SearchPage({ searchParams }: Props) {
   }
 
   const data = await getSearchResults(query, Number(page) || 1);
+
+  if (data.challengeRequired) {
+    return (
+      <main dir="rtl" className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-12">
+        <div className="text-center">
+          <h1 className="font-display text-2xl font-bold">یه بررسی کوتاه</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            برای ادامه‌ی جستجو، ثابت کن ربات نیستی.
+          </p>
+        </div>
+        {data.challengeMode === "block" ? (
+          <p className="max-w-md text-center leading-8 text-muted-foreground">
+            به‌خاطر درخواست‌های غیرعادی، جستجو موقتاً محدود شده. چند دقیقه
+            دیگه دوباره تلاش کن.
+          </p>
+        ) : (
+          <BotChallengeGate action="search" mode={data.challengeMode} />
+        )}
+      </main>
+    );
+  }
 
   const movies = data.results.filter(
     (item): item is Movie =>
