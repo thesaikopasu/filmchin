@@ -54,7 +54,7 @@ export default async function CollectionPage({ params }: Props) {
         {collection.backdrop_path && (
           <>
             <Image
-              src={getBackdropURL(collection.backdrop_path, "original")}
+              src={getBackdropURL(collection.backdrop_path, "large")}
               alt=""
               fill
               priority

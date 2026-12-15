@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: show.name,
         description: show.overview,
         images: show.backdrop_path
-          ? [`https://image.tmdb.org/t/p/w1280${show.backdrop_path}`]
+          ? [`/api/image/w1280${show.backdrop_path}`]
           : [],
       },
     };

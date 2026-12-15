@@ -68,7 +68,7 @@ export function HeroSlider({
         >
           {slide.backdropPath && (
             <Image
-              src={getBackdropURL(slide.backdropPath, "original")}
+              src={getBackdropURL(slide.backdropPath, "large")}
               alt={slide.title}
               fill
               priority

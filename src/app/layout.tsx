@@ -9,6 +9,7 @@ const inter = Inter({ subsets: ["latin"] });
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://filmchin.buildlog.cv"),
   title: "فیلم‌چین | Filmchin",
   description: "پیشنهاد فیلم تصادفی و بر اساس ژانر، بدون فیلم‌هایی که دیدی",
 };

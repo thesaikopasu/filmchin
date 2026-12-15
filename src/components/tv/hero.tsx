@@ -53,7 +53,7 @@ export default function TVHero({
       {show.backdrop_path && (
         <div className="absolute inset-0 h-[80vh]">
           <Image
-            src={getBackdropURL(show.backdrop_path, "original")}
+            src={getBackdropURL(show.backdrop_path, "large")}
             alt=""
             fill
             priority

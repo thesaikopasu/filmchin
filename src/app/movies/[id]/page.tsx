@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: movie.title,
         description: movie.overview,
         images: movie.backdrop_path
-          ? [`https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`]
+          ? [`/api/image/w1280${movie.backdrop_path}`]
           : [],
       },
     };

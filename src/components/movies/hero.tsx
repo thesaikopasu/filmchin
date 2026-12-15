@@ -29,7 +29,7 @@ export default function MovieHero({
       {movie.backdrop_path && (
         <div className="absolute inset-0 h-[80vh]">
           <Image
-            src={getBackdropURL(movie.backdrop_path, "original")}
+            src={getBackdropURL(movie.backdrop_path, "large")}
             alt=""
             fill
             priority

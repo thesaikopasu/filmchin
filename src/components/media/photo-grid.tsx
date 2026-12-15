@@ -49,7 +49,7 @@ export function PhotoGrid({
           {selected !== null && (
             <div className="relative">
               <Image
-                src={`https://image.tmdb.org/t/p/original${displayImages[selected].file_path}`}
+                src={`/api/image/w1280${displayImages[selected].file_path}`}
                 alt={`Photo ${selected + 1}`}
                 width={displayImages[selected].width}
                 height={displayImages[selected].height}

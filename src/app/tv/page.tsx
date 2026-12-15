@@ -42,7 +42,7 @@ export default async function TVPage() {
               className="group relative flex-[2] overflow-hidden rounded-2xl min-h-[280px]"
             >
               <Image
-                src={getBackdropURL(heroShows[0].backdrop_path, "original")}
+                src={getBackdropURL(heroShows[0].backdrop_path, "large")}
                 alt={heroShows[0].name}
                 fill
                 priority

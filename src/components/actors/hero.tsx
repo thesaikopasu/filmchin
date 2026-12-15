@@ -30,7 +30,7 @@ export default function ActorHero({
       {heroBackdrop ? (
         <div className="absolute inset-0 h-full">
           <Image
-            src={getBackdropURL(heroBackdrop, "original")}
+            src={getBackdropURL(heroBackdrop, "large")}
             alt=""
             fill
             priority
@@ -50,7 +50,7 @@ export default function ActorHero({
           {actor.profile_path && (
             <div className="relative mb-6 h-36 w-36 overflow-hidden rounded-full ring-4 ring-background shadow-2xl sm:h-44 sm:w-44">
               <Image
-                src={getProfileURL(actor.profile_path, "original")}
+                src={getProfileURL(actor.profile_path, "medium")}
                 alt={actor.name}
                 fill
                 priority

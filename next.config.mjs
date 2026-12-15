@@ -1,15 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    // Iran-friendly: modern formats + long cache so posters load light on weak networks.
-    formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 2592000,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "image.tmdb.org",
-      },
-    ],
+    // Posters/backdrops are served through our own /api/image proxy at TMDB's
+    // pre-sized variants (w185-w1280). Vercel Hobby image optimization has a
+    // small quota that posters exhausted, so never route images through
+    // _next/image again.
+    unoptimized: true,
   },
 };
 

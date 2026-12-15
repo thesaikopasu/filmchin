@@ -97,7 +97,7 @@ export default async function UpcomingPage() {
           className="group relative h-[50vh] w-full overflow-hidden sm:h-[60vh]"
         >
           <Image
-            src={getBackdropURL(spotlight.backdrop_path, "original")}
+            src={getBackdropURL(spotlight.backdrop_path, "large")}
             alt={spotlight.title}
             fill
             priority
@@ -181,7 +181,7 @@ export default async function UpcomingPage() {
                     <div className="relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-lg sm:w-24">
                       {movie.poster_path ? (
                         <Image
-                          src={`https://image.tmdb.org/t/p/w185${movie.poster_path}`}
+                          src={`/api/image/w185${movie.poster_path}`}
                           alt={movie.title}
                           fill
                           className="object-cover transition-transform duration-300 group-hover:scale-105"

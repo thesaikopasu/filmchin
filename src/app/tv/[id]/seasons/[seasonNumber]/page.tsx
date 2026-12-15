@@ -92,7 +92,7 @@ export default async function SeasonPage({ params }: Props) {
       {heroEpisode && (
         <section className="relative h-[45vh] w-full overflow-hidden sm:h-[55vh]">
           <Image
-            src={`${IMAGE_SIZES.backdrop.original}${heroEpisode.still_path}`}
+            src={`${IMAGE_SIZES.backdrop.large}${heroEpisode.still_path}`}
             alt={heroEpisode.name}
             fill
             priority
