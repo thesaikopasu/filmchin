@@ -4,7 +4,7 @@
 
 **امشب چی ببینیم؟** فیلم‌چین برات فیلم انتخاب می‌کنه؛ تصادفی، ولی بر اساس سلیقه‌ت. فیلم‌هایی که دیدی هم پیشنهاد نمی‌شن.
 
-🌐 نسخه‌ی زنده: **[filmchin.buildlog.cv](https://filmchin.buildlog.cv)**
+🌐 نسخه‌ی زنده: **[filmchin.buildlog.cv](https://filmchin.buildlog.cv)** *(موقتاً در دسترس نیست — سقف رایگان Vercel پر شده)*
 
 [English README](README.en.md)
 
